@@ -431,3 +431,18 @@ algo que se pueda sopesar. **Código compartido**: las fuerzas se dan también e
   de impresión. Lo que se explique a Luis y sirva para más de un objeto, se convierte en lección.
 - Datos que hay que comprobar con el fabricante antes de fiarse: temperaturas de soldadura (dependen
   del estaño) y corriente máxima por pin (depende del chip).
+
+## 2026-11-30 · Stick: cerrar sin tornillos
+
+- Los tornillos M3 roscados directamente en un piloto impreso se clavan (prototipo de la YOLOKey).
+  Luis quiere **los mínimos tornillos posibles** y encajes que se puedan abrir.
+- **Código compartido**: *cierre deslizante* = ganchos rígidos a 45° + una **lengüeta** que flexa en
+  el plano de las capas y traba. Los ganchos aguantan, la lengüeta solo impide volver atrás; así la
+  única pieza que flexa se calcula sola (deformación = 1,5·grosor·flecha/largo²) y lleva muesca para
+  la uña.
+- **Código compartido**: *simular el montaje* = mover la pieza por su recorrido (bajar, deslizar) y
+  medir el volumen común en cada paso. Encontró dos choques que no se veían con las piezas cerradas.
+- Para imprimir por colores sin purgas: un 3MF con **una placa por color**
+  (`3d-models/stick-3-botones/placa_a1.py`). Se comprueba laminando con la línea de comandos de
+  Bambu Studio.
+- Un `generate_stl.py` en CadQuery necesita `cadquery` en `pages.yml`.

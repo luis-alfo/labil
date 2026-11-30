@@ -11,6 +11,16 @@ on:
       - 'cajones-isla/**'
       - 'llaveros/**'
       - '.github/workflows/pages.yml'
+  pull_request:       # solo construye (comprueba los generadores y web.py); no publica
+    branches:
+      - main
+    paths:
+      - '3d-models/**'
+      - 'docs/**'
+      - 'fidgets/**'
+      - 'cajones-isla/**'
+      - 'llaveros/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +29,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # un PR nunca cancela un despliegue de main
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +49,8 @@ jobs:
         # networkx + lxml: trimesh's .3mf exporter
         # scipy: trimesh's convex_hull (used by the triangular prongs)
         # mapbox-earcut: triangula los perfiles de bathroom-trazo
-        run: pip install trimesh shapely manifold3d numpy-stl networkx lxml scipy mapbox-earcut
+        # cadquery: stick-3-botones se modela en CadQuery
+        run: pip install trimesh shapely manifold3d numpy-stl networkx lxml scipy mapbox-earcut cadquery
 
       - name: Install OpenSCAD
         # el-secadero-v2 se modela en OpenSCAD; su generate_stl.py lo necesita
@@ -80,12 +92,15 @@ jobs:
         run: python3 3d-models/web.py
 
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: docs
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
