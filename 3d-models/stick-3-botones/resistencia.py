@@ -69,12 +69,16 @@ def masas() -> dict[str, float]:
 
 # ───────────────── secciones reales ─────────────────
 def poligonos(pieza, z: float) -> list:
+    """Corte de la pieza en z como polígonos de shapely. Sin `polygons_full` de trimesh, que pide rtree
+    (el CI no lo instala): los contornos se combinan por par-impar, como en costes.py."""
     m = g.malla(pieza, 0.05, 0.3)
     s = m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
-    t = np.eye(4)
-    t[2, 3] = -z
-    p2, _ = s.to_2D(to_2D=t)
-    return [p for p in p2.polygons_full if p.area > 0.05]
+    anillos = [shapely.geometry.Polygon(p[:, :2]).buffer(0) for p in s.discrete if len(p) >= 4]
+    geo = shapely.geometry.Polygon()
+    for a in sorted(anillos, key=lambda q: -q.area):
+        geo = geo.symmetric_difference(a)
+    partes = getattr(geo, "geoms", [geo])
+    return [p for p in partes if p.geom_type == "Polygon" and p.area > 0.05]
 
 
 def momentos(polys) -> tuple[float, float, float, float, float, tuple]:
