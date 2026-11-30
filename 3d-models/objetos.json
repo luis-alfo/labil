@@ -2836,7 +2836,7 @@
     "id": "stick",
     "nombre": "stick",
     "que": "un mando de mano con 3 botones Cherry MX para el pulgar, que también funciona tumbado en la mesa",
-    "estado": "borrador por probar",
+    "estado": "borrador por imprimir",
     "aprendizajes": "3d-models/stick-3-botones/APRENDIZAJES.md",
     "estados": [
       {
@@ -2990,6 +2990,261 @@
         "cambio": "primer diseño: 3 teclas en triángulo y cierre sin tornillos",
         "feedback": "lo imaginaba más así: pequeño y con los botones en columna",
         "feedback_de": "luis"
+      },
+      {
+        "id": "columna",
+        "tipo": "borrador",
+        "nombre": "columna",
+        "archivo": "stick_columna",
+        "fecha": "2026-11-30",
+        "texto": "Tres botones en columna sobre un cuerpo de 32 × 28 × 88 mm con los radios de LG Señal. La placa va debajo de los switches.",
+        "modelos": [
+          {
+            "nombre": "montado",
+            "glb": "docs/models/stick_columna.glb",
+            "orbita": "28deg 75deg auto"
+          },
+          {
+            "nombre": "tumbado",
+            "glb": "docs/models/stick_columna_tumbado.glb",
+            "orbita": "35deg 55deg auto"
+          },
+          {
+            "nombre": "despiece",
+            "glb": "docs/models/stick_columna_abierto.glb",
+            "orbita": "75deg 75deg auto"
+          },
+          {
+            "nombre": "para imprimir",
+            "glb": "docs/models/stick_columna_placa.glb",
+            "orbita": "0deg 20deg auto"
+          }
+        ],
+        "imagenes": [
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/vista_general.png",
+            "pie": "vista general"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/en_la_mano.png",
+            "pie": "en la mano izquierda (esquemática)"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/esquema_ergonomia.png",
+            "pie": "cotas y apoyo"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/tumbado.png",
+            "pie": "tumbado en la mesa"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/teclas.png",
+            "pie": "las teclas"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/seccion.png",
+            "pie": "secciones"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/interior.png",
+            "pie": "interior: placa y cables"
+          },
+          {
+            "de": "3d-models/_borradores/stick-columna/renders/cierre.png",
+            "pie": "cierre sin tornillos"
+          }
+        ],
+        "proceso": [
+          {
+            "de": "proceso/stick/2026-11-30-boceto-sobre-la-mano-tres-botones-en-columna.jpg",
+            "pie": "Luis dibuja el stick sobre su mano: fino, tres botones en columna, el de arriba de otro color. De aquí sale el cuerpo en columna.",
+            "fecha": "2026-11-30"
+          }
+        ],
+        "piezas": [
+          {
+            "nombre": "trasera",
+            "de": "3d-models/_borradores/stick-columna/trasera.stl"
+          },
+          {
+            "nombre": "frontal",
+            "de": "3d-models/_borradores/stick-columna/frontal.stl"
+          },
+          {
+            "nombre": "placa de switches",
+            "de": "3d-models/_borradores/stick-columna/placa.stl"
+          },
+          {
+            "nombre": "tecla",
+            "de": "3d-models/_borradores/stick-columna/tecla.stl",
+            "cantidad": 3
+          }
+        ],
+        "descargas": [
+          "3d-models/_borradores/stick-columna/stick_3_botones_A1.3mf",
+          "3d-models/_borradores/stick-columna/trasera.stl",
+          "3d-models/_borradores/stick-columna/frontal.stl",
+          "3d-models/_borradores/stick-columna/placa.stl",
+          "3d-models/_borradores/stick-columna/tecla.stl",
+          "3d-models/_borradores/stick-columna/generate_stl.py",
+          "3d-models/_borradores/stick-columna/APRENDIZAJES.md"
+        ],
+        "memoria": [
+          {
+            "tema": "uso",
+            "texto": "Luis, con su boceto: «lo imaginaba más así»."
+          },
+          {
+            "tema": "estética",
+            "texto": "«Quiero que usemos curvas de ds señal»: radios del design system por proporción, 4 en el cuerpo y 2 en las teclas."
+          },
+          {
+            "tema": "material",
+            "texto": "«Voy a usar pla tough gris para la base, dos botones blancos y uno rojo»."
+          },
+          {
+            "tema": "medidas",
+            "texto": "De 56 × 30 × 140 mm con las teclas en triángulo a 32 × 28 × 88 en columna."
+          }
+        ],
+        "cambio": "botones en columna, mucho más pequeño, radios señal",
+        "feedback": "un poco más fina: que las teclas no vayan encima de la placa y sea más alargada",
+        "feedback_de": "luis"
+      },
+      {
+        "id": "fino",
+        "tipo": "borrador",
+        "nombre": "fino",
+        "archivo": "stick_3_botones",
+        "fecha": "2026-11-30",
+        "texto": "32 × 22 × 96 mm. Las teclas van por encima de la placa, que queda en una zona lisa abajo. Sin tornillos y calculado para imprimirlo de una sola vez, sin pruebas: 45 g y unas 2 h en tres placas.",
+        "modelos": [
+          {
+            "nombre": "montado",
+            "glb": "docs/models/stick_3_botones.glb",
+            "orbita": "28deg 75deg auto"
+          },
+          {
+            "nombre": "tumbado",
+            "glb": "docs/models/stick_3_botones_tumbado.glb",
+            "orbita": "35deg 55deg auto"
+          },
+          {
+            "nombre": "despiece",
+            "glb": "docs/models/stick_3_botones_abierto.glb",
+            "orbita": "75deg 75deg auto"
+          },
+          {
+            "nombre": "para imprimir",
+            "glb": "docs/models/stick_3_botones_placa.glb",
+            "orbita": "0deg 20deg auto"
+          }
+        ],
+        "imagenes": [
+          {
+            "de": "3d-models/stick-3-botones/renders/vista_general.png",
+            "pie": "vista general"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/en_la_mano.png",
+            "pie": "en la mano izquierda (esquemática)"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/esquema_ergonomia.png",
+            "pie": "cotas y apoyo"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/tumbado.png",
+            "pie": "tumbado en la mesa"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/teclas.png",
+            "pie": "las teclas"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/seccion.png",
+            "pie": "secciones"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/interior.png",
+            "pie": "interior: placa y cables"
+          },
+          {
+            "de": "3d-models/stick-3-botones/renders/cierre.png",
+            "pie": "cierre sin tornillos"
+          }
+        ],
+        "piezas": [
+          {
+            "nombre": "trasera",
+            "de": "3d-models/stick-3-botones/trasera.stl"
+          },
+          {
+            "nombre": "frontal",
+            "de": "3d-models/stick-3-botones/frontal.stl"
+          },
+          {
+            "nombre": "placa de switches",
+            "de": "3d-models/stick-3-botones/placa.stl"
+          },
+          {
+            "nombre": "tecla",
+            "de": "3d-models/stick-3-botones/tecla.stl",
+            "cantidad": 3
+          },
+          {
+            "nombre": "tecla de repuesto",
+            "de": "3d-models/stick-3-botones/tecla_repuesto.stl",
+            "cantidad": 2
+          }
+        ],
+        "descargas": [
+          "3d-models/stick-3-botones/stick_3_botones_A1.3mf",
+          "3d-models/stick-3-botones/trasera.stl",
+          "3d-models/stick-3-botones/frontal.stl",
+          "3d-models/stick-3-botones/placa.stl",
+          "3d-models/stick-3-botones/tecla.stl",
+          "3d-models/stick-3-botones/tecla_repuesto.stl",
+          "3d-models/stick-3-botones/generate_stl.py",
+          "3d-models/stick-3-botones/resistencia.py",
+          "3d-models/stick-3-botones/fem.py",
+          "3d-models/stick-3-botones/APRENDIZAJES.md"
+        ],
+        "memoria": [
+          {
+            "tema": "diseño",
+            "texto": "Luis: «que las teclas no vayan como por encima de la altura de la placa, de manera que sea un poquito más alargado… y así conseguimos que sea un poquito más fino». De 28 a 22 mm de grueso y de 88 a 96 de largo."
+          },
+          {
+            "tema": "método",
+            "texto": "Luis: «Voy a hacer solo un intento, así que haz todos los cálculos que necesites». Sin piezas de prueba: holguras de lo ya impreso (NCH Accept, El Secadero) y las nuevas del lado holgado."
+          },
+          {
+            "tema": "resistencia",
+            "texto": "36 comprobaciones con factor de seguridad 2 o más. La torsión que daba 1,0 era un error de método: con elementos finitos, 2 N·m dan 2,1 MPa de cortante entre capas (factor 5,6)."
+          },
+          {
+            "tema": "resistencia",
+            "texto": "En el cálculo, un golpe de 100 N en el borde de una tecla rompía el poste (factor menor que 1). Cuatro topes en cada boca la paran a 3,7 mm de recorrido y lo suben a 2,7 o más."
+          },
+          {
+            "tema": "resistencia",
+            "texto": "Asiento de la placa, escalón de las paredes y ganchos reforzados para llegar a factor 2 en una caída de 0,75 m (choque supuesto de 0,4 ms)."
+          },
+          {
+            "tema": "montaje",
+            "texto": "Sin tornillos: la frontal baja 9 mm adelantada, se desliza, 8 ganchos la sujetan y una lengüeta (0,33 % de deformación) la traba."
+          },
+          {
+            "tema": "medidas",
+            "texto": "Pines comprobados con el plano oficial de la RP2040-Zero: GP9 arriba, GP11 medio, GP13 abajo y GND."
+          },
+          {
+            "tema": "impresión",
+            "texto": "Los tres platos laminan sin avisos. Va una tecla de repuesto de cada color con la cruz 0,05 más ancha."
+          }
+        ],
+        "cambio": "más fino (22 mm): teclas fuera de la placa; listo a la primera"
       }
     ]
   }

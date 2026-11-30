@@ -91,7 +91,7 @@ La web no enseña solo el resultado: enseña **el proceso de diseño** y **por q
 | `3d-models/bathroom-bar-{a,b,c}/` | Barra de baño: los tres borradores anteriores (hilo, carril, rama), descartados. |
 | `3d-models/_bathroom_context.py` | Grifo del baño para ver la barra en contexto y `export_glb()` (ver abajo). No es un diseño. |
 | `3d-models/_borradores/` | Archivo de borradores (`estropajero-v3`, `estropajero-v4`). **No son versiones**. Sus `generate_stl.py` no corren en CI, pero la web v2 los enseña como borradores (vía `objetos.json`). |
-| `3d-models/stick-3-botones/` | Mando de mano con 3 botones MX, **«stick»**. Borrador sin imprimir. Fuente: `generate_stl.py` (CadQuery). Con sus pruebas `test_*`. |
+| `3d-models/stick-3-botones/` | Mando de mano con 3 botones MX, **«stick»**. Borrador sin imprimir. Fuente: `generate_stl.py` (CadQuery), `resistencia.py` y `fem.py`. Sin piezas de prueba (Luis lo imprime una vez). |
 | `3d-models/perfiles/` | Perfil de laminador para estimar tiempos (A1 + PLA). |
 
 - Cada diseño tiene su `APRENDIZAJES.md` (datos, decisiones, comprobaciones). Léelo antes de tocarlo.

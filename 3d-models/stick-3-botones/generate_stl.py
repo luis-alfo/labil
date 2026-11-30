@@ -43,6 +43,10 @@ AQUI = Path(__file__).resolve().parent
 WEB = AQUI.parents[1] / "docs" / "models"
 
 # ───────────────────────── parámetros (mm) ─────────────────────────
+# Origen de cada holgura, porque se imprime a la primera:
+#   [A6]  NCH Accept v6, impreso (PLA mate y basic en la A1)
+#   [S2]  El Secadero V2, impreso y montado (PLA Tough): encajes deslizantes a 0,25
+#   [sin] sin validar en impresión: elegido del lado holgado
 ANCHO = 32.0            # x (8 × la rejilla de 4)
 FONDO = 22.0            # y: espalda → cara (lo mínimo: suelo 2 + 1,9 bajo los pines + 8,3 de switch + 9,8 de brocal)
 LARGO = 96.0            # z (24 × 4)
@@ -59,56 +63,68 @@ PASO = 22.0             # entre centros (18 de tecla + 4 de la rejilla)
 TECLA = 18.0            # lado de la tecla (como un 1u de teclado)
 TECLA_R = 2.0           # radius-1 de LG Señal («controles»)
 TECLA_PARED = 1.8       # faldón (con 1,25 un golpe lateral de 30 N daba 21 MPa entre capas; con 1,8, 11)
+FALDON_ABOCA = 0.4      # abocardado del faldón abajo (boca de 15,2; arriba 14,4)
 TECLA_W0 = 6.8          # canto inferior de la tecla en reposo (como el NCH Accept)
 TECLA_W1 = 13.8         # canto superior en reposo
 TECLA_TECHO = 11.0      # cara inferior del techo (2,8 de techo: con 2,4 un golpe de 50 N en el canto daba 44 MPa)
 HUNDIDO = 0.9           # profundidad de la hendidura del pulgar
 RECORRIDO = 4.0         # MX
 POSTE_D = 5.5
-CRUZ_L, CRUZ_A, CRUZ_F = 4.15, 1.35, 4.0   # hueco en cruz del vástago (probado en el NCH Accept)
-HOLG_BROCAL = 1.0       # tecla ↔ boca (lección del Accept: ≥ 1,0 para que no roce)
-HOLG_GUIA = 0.30        # tecla ↔ nervio guía (4 por tecla). 1.0 los deja sin efecto
+POSTE_CONO = 0.4        # chaflán en la raíz del poste (queda por encima de la carcasa del switch a fondo)
+CRUZ_L, CRUZ_A, CRUZ_F = 4.15, 1.35, 4.0   # hueco en cruz del vástago [A6]
+CRUZ_A_REPUESTO = 1.40  # teclas de repuesto, por si la de 1,35 entra dura o raja [sin]
+CRUZ_BOCA = 0.2         # chaflán de entrada de la cruz: absorbe el «pie de elefante» (imprime apoyada)
+HOLG_BROCAL = 1.0       # tecla ↔ boca [A6: con 0,4 rozaba; 1,0 es lo que se decidió]
+BOCA_R = 2.0            # radius-1 de LG Señal; con la tecla en R2 la holgura nunca baja de 1,0
+HOLG_GUIA = 0.35        # tecla ↔ nervio guía (4 por tecla) [sin]. 1.0 los deja sin efecto
+TOPE_HOLG = -0.30       # el faldón apoya en 4 topes 0,3 ANTES del fondo del switch: recorrido útil 3,7 (actúa
+                        # a 2,0 ± 0,4). La altura real de la tecla sobre el switch no está validada: así los topes
+                        # siguen llegando a tiempo aunque la tecla asiente hasta 0,3 más alta [sin]
+TOPE_L, TOPE_X = 10.0, 8.15   # largo de cada tope y hasta dónde entra (la brida del switch llega a 7,8)
 BROCAL_W = 9.8          # cara del stick sobre la placa: la tecla asoma 4,0 y a fondo queda enrasada
 COLLAR = 1.6            # pared del collar de cada tecla
 
-SW_HUECO = 14.1         # hueco MX en la placa
+SW_HUECO = 14.1         # hueco MX en la placa (14,0 + 0,1) [A6]
 SW_BAJO = 8.3           # de la cara superior de la placa a la punta de los pines
 PLACA_T = 3.0           # grosor de la placa
-PLACA_CHAPA = 1.5       # chapa alrededor del switch (rebaje por debajo)
+PLACA_CHAPA = 1.5       # chapa alrededor del switch (rebaje por debajo) [A6]
 PLACA_REBAJE = 18.0
 PLACA_MEDIO = 9.8       # semiancho de la placa
-HOLG_PLACA = 0.2
+HOLG_PLACA = 0.2        # placa ↔ su asiento [A6 usó 0,15]
 ASIENTO = 1.6           # pared del asiento de la placa en la frontal, a los lados (x)
-ASIENTO_Z = 3.0         # y en los extremos (z): ahí empuja la placa en una caída de punta (con 2,4, 18 MPa)
+ASIENTO_Z = 3.4         # y en los extremos (z): ahí empuja la placa en una caída de punta (con 3,0, FS 1,8)
 
 # RP2040-Zero (STEP oficial de Waveshare), en la zona sin teclas
 PCB_L, PCB_A, PCB_T = 23.5, 18.0, 1.1
-PCB_HOLG = 0.15         # holgura lateral por lado
-PCB_Y = 3.2             # cara inferior del PCB (1,2 de aire para los componentes de abajo)
+PCB_HOLG = 0.3          # holgura lateral por lado [A6]
+PCB_Y = 3.2             # cara inferior del PCB (1,2 de aire para los componentes de abajo; A6: 1,3)
 PCB_Z0 = 1.4            # canto USB del PCB = grosor de la pared inferior
 USB_VUELA = 1.2         # el receptáculo sobresale del PCB
 USB_CY = 1.17           # eje del USB-C sobre la cara superior del PCB
 USB_TOP = 3.25          # techo del USB-C sobre la cara superior del PCB
-USB_VENT_A, USB_VENT_H = 10.2, 4.8
+USB_VENT_A, USB_VENT_H = 10.2, 4.8   # ventana del receptáculo [A6]
+PCB_TOPE_Z = 0.2        # holgura a lo largo [A6]
+PISADOR_HOLG = 0.25     # pisador ↔ carcasa del USB-C [sin; v7 del Accept usaba 0,15]
 GUIA_T = 2.0            # guías laterales de la cuna (0,8 se doblaban entre capas en una caída de canto)
 
 # Cierre sin tornillos
-DESLIZA = 8.0           # la frontal baja desplazada +8 mm en z y se desliza hacia el USB
+DESLIZA = 9.0           # la frontal baja desplazada +9 mm en z y se desliza hacia el USB
+HOLG = 0.25             # caras que deslizan [S2]
 GANCHOS_Z = (16.0, 40.0, 64.0, 88.0)   # un par (izquierda y derecha) en cada z
-GANCHO_L = 8.0          # largo de cada gancho (z)
+GANCHO_L = 9.0          # largo de cada gancho (z); con 8, FS 2,0 justo
 GANCHO_XI = 11.8        # cara interior del vástago (x)
-GANCHO_XV = 13.4        # cara exterior del vástago, 0,2 de la pared de la frontal
+GANCHO_XV = 13.35       # cara exterior del vástago, 0,25 de la pared de la frontal [S2]
 GANCHO_VUELO = 1.0      # el diente entra 1,0 en la pared de la frontal
 GANCHO_Y = 9.2          # arranque del diente (cara a 45°)
-GANCHO_HOLG = 0.15      # holgura diente ↔ labio del bolsillo (normal a la cara de 45°)
+GANCHO_HOLG = 0.2       # holgura diente ↔ labio del bolsillo, normal a la cara de 45° [sin]
 BOLSILLO_X = 14.65      # fondo del bolsillo en la pared (deja 1,35 de piel)
 LENG_Z0, LENG_Z1 = LARGO - 40.0, LARGO - PARED - 0.2   # lengüeta de traba: raíz y punta (37,4 mm: con 30, fatiga FS 1,4)
 LENG_A, LENG_RANURA = 8.0, 0.8
 RANURA_A, RANURA_H = 6.0, 1.0   # ranura de apertura en la tapa de arriba, justo por dentro de la lengüeta
 LABIO_Y = 0.8           # escalón en el canto exterior de las paredes de la trasera: la frontal encaja
-LABIO_X = 1.2           # por dentro y no se mueve de lado (1,2 de grueso, 0,8 de alto; con 1,0, 16 MPa en una caída)
+LABIO_X = 1.35          # por dentro y no se mueve de lado (1,35 de grueso, 0,8 de alto; con 1,2, FS 1,8)
 DIENTE_Z, DIENTE_L, DIENTE_H = LARGO - 4.65, 1.6, 1.2
-TAPON_A, TAPON_Z0, TAPON_Y = 10.0, LARGO - 6.4, 2.2   # tapón de la frontal que cierra el extremo de arriba
+TAPON_A, TAPON_Z0, TAPON_Y = 10.0, LARGO - 6.4, SUELO + HOLG   # tapón de la frontal que cierra el extremo de arriba
 
 # ───────────────────────── derivados ─────────────────────────
 Y_PLACA1 = FONDO - BROCAL_W          # cara superior de la placa (y)
@@ -119,12 +135,13 @@ USB_Y = PCB_Y + PCB_T + USB_CY
 PCB_MEDIO = PCB_A / 2 + PCB_HOLG
 PCB_FIN = PCB_Z0 + PCB_L             # canto de la RP2040 opuesto al USB
 APERTURA = TECLA + 2 * HOLG_BROCAL
+RECORRIDO_UTIL = RECORRIDO + min(TOPE_HOLG, 0.0)   # lo que baja la tecla hasta los topes
 X_PARED = ANCHO / 2 - PARED          # cara interior de las paredes laterales
 APOYO = ANCHO / 2 - RADIO + RADIO * (math.sqrt(2) - 1)   # semiancho plano de espalda y cara
 PLACA_Z0 = Z_TECLA - 11.0
 PLACA_Z1 = Z_TECLA + 2 * PASO + 11.0
 Z_TAPA = LARGO - PARED                # la tapa de arriba (entera) es de la frontal; la de abajo, de la trasera
-RELLENO_Y = 11.9                      # la frontal es maciza a los lados por encima de esto (torsión)
+RELLENO_Y = 11.6                      # la frontal es maciza a los lados por encima de esto (torsión y asiento)
 NERVIO_X = 11.8                       # la trasera es maciza de aquí a la pared, hasta el plano de unión (torsión)
 GANCHO_TOP = GANCHO_Y + GANCHO_VUELO + 0.6 + 0.6       # alto del gancho (y)
 
@@ -208,7 +225,7 @@ def cascara() -> cq.Workplane:
 def contorno_placa(hx: float, hz: float, y0: float, y1: float) -> cq.Workplane:
     """Contorno de la placa crecido hx a los lados y hz en los extremos."""
     largo = PLACA_Z1 - PLACA_Z0
-    return redondeado(0, (PLACA_Z0 + PLACA_Z1) / 2, 2 * (PLACA_MEDIO + hx), largo + 2 * hz, 2.0 + min(hx, hz), y0, y1)
+    return redondeado(0, (PLACA_Z0 + PLACA_Z1) / 2, 2 * (PLACA_MEDIO + hx), largo + 2 * hz, TECLA_R + min(hx, hz), y0, y1)
 
 
 @lru_cache(None)
@@ -224,16 +241,34 @@ def make_placa() -> cq.Workplane:
 
 # ───────────────────────── tecla ─────────────────────────
 @lru_cache(None)
-def make_tecla() -> cq.Workplane:
-    """Tecla centrada en (x, z) = (0, 0), con «y» en su posición de reposo."""
+def make_tecla(cruz_a: float = CRUZ_A) -> cq.Workplane:
+    """Tecla centrada en (x, z) = (0, 0), con «y» en su posición de reposo. Las de repuesto (cruz más
+    holgada) llevan un punto hundido bajo el techo para distinguirlas."""
     y0, y1 = Y_PLACA1 + TECLA_W0, Y_PLACA1 + TECLA_W1
     t = redondeado(0, 0, TECLA, TECLA, TECLA_R, y0, y1)
     t = t.faces(">Y").edges().chamfer(0.4)
     int_l = TECLA - 2 * TECLA_PARED
     t = t.cut(redondeado(0, 0, int_l, int_l, max(TECLA_R - TECLA_PARED, 0.4), y0 - 1, Y_PLACA1 + TECLA_TECHO))
     t = t.union(cil_y(0, 0, POSTE_D, y0, Y_PLACA1 + TECLA_TECHO + 0.3))
-    for a, c in ((CRUZ_L, CRUZ_A), (CRUZ_A, CRUZ_L)):
+    cono = cq.Solid.makeCone(POSTE_D / 2, POSTE_D / 2 + POSTE_CONO, POSTE_CONO, cq.Vector(0, Y_PLACA1 + TECLA_TECHO - POSTE_CONO + 0.01, 0),
+                             cq.Vector(0, 1, 0))
+    t = t.union(cq.Workplane("XY").add(cono))                       # raíz del poste ensanchada
+    for a, c in ((CRUZ_L, cruz_a), (cruz_a, CRUZ_L)):
         t = t.cut(caja(-a / 2, a / 2, y0 - 1, y0 + CRUZ_F, -c / 2, c / 2))
+        b = CRUZ_BOCA
+        rect = lambda h, y: cq.Wire.makePolygon([cq.Vector(sx * h[0], y, sz * h[1]) for sx, sz in
+                                                 ((1, 1), (-1, 1), (-1, -1), (1, -1))], close=True)
+        boca = cq.Solid.makeLoft([rect((a / 2 + b, c / 2 + b), y0 - 0.001), rect((a / 2, c / 2), y0 + b)], True)
+        t = t.cut(cq.Workplane("XY").add(boca))
+    if cruz_a != CRUZ_A:
+        t = t.cut(cil_y(4.6, 4.6, 1.6, Y_PLACA1 + TECLA_TECHO - 0.1, Y_PLACA1 + TECLA_TECHO + 0.4))
+    # boca del faldón abocardada: más sitio junto a la carcasa del switch cuando la tecla está abajo [sin]
+    cuad = lambda h, y: cq.Wire.makePolygon([cq.Vector(sx * h, y, sz * h) for sx, sz in
+                                             ((1, 1), (-1, 1), (-1, -1), (1, -1))], close=True)
+    boca_f = cq.Workplane("XY").add(cq.Solid.makeLoft([cuad(int_l / 2 + FALDON_ABOCA, y0 - 0.001),
+                                                       cuad(int_l / 2, y0 + 1.5)], True))
+    m = int_l / 2 - 0.05
+    t = t.cut(boca_f.cut(caja(-m, m, y0 - 1, y0 + 2, -m, m)))          # solo el faldón: el poste no se toca
     # hendidura esférica del pulgar: radio del casquete en el borde 8,2
     r_h = 8.2
     radio = (r_h ** 2 + HUNDIDO ** 2) / (2 * HUNDIDO)
@@ -297,14 +332,14 @@ def labio_trasera(lado: int) -> cq.Workplane:
 
 
 def rebaje_frontal(lado: int) -> cq.Workplane:
-    a, b = sorted((lado * (ANCHO / 2 - LABIO_X - 0.1), lado * (ANCHO / 2 + 1)))
-    return caja(a, b, Y_CORTE - 1, Y_CORTE + LABIO_Y + 0.1, -1, Z_TAPA)
+    a, b = sorted((lado * (ANCHO / 2 - LABIO_X - HOLG), lado * (ANCHO / 2 + 1)))
+    return caja(a, b, Y_CORTE - 1, Y_CORTE + LABIO_Y + HOLG, -1, Z_TAPA)
 
 
 # ───────────────────────── trasera ─────────────────────────
 def cuna_placa() -> cq.Workplane:
     piezas = []
-    z_fin = PCB_FIN + 0.2
+    z_fin = PCB_FIN + PCB_TOPE_Z
     alto = PCB_Y + PCB_T + 0.6
     for s in (-1, 1):
         a, b = sorted((s * 7.4, s * (PCB_MEDIO + 0.8)))
@@ -319,12 +354,12 @@ def cuna_placa() -> cq.Workplane:
 def costillas_placa() -> list[tuple[float, float, float, float]]:
     """Costillas bajo la placa de switches: (x0, x1, z0, z1) por lado, siempre bajo chapa de 3 mm
     (entre los rebajes de los switches) y fuera del canal de los cables (|x| < 7,4)."""
-    z_fin = PCB_FIN + 0.2
+    z_fin = PCB_FIN + PCB_TOPE_Z
     c = [(7.4, PCB_MEDIO + GUIA_T, z_fin, z_fin + 3.0)]                     # sobre el tope de la cuna
     for _, _, z in TECLAS[:2]:                                              # arriba y medio
         c.append((7.4, 9.7, z - PASO / 2 - 2.0, z - PASO / 2 + 2.0))        # entre teclas
     c.append((7.4, 9.7, PLACA_Z1 - 1.8, PLACA_Z1 - 0.2))                     # extremo de arriba
-    c.append((PCB_MEDIO, PLACA_MEDIO + 0.15, PLACA_Z0 + 0.2, PLACA_Z1 - 0.2))   # carril bajo el marco, de punta a punta
+    c.append((8.6, PLACA_MEDIO + 0.15, z_fin, PLACA_Z1 - 0.2))                   # carril bajo el marco (1,35 de grueso)
     return c
 
 
@@ -344,7 +379,7 @@ def make_trasera() -> cq.Workplane:
     b = b.union(cascara().intersect(caja(-40, 40, -1, FONDO + 1, -1, PARED)))      # tapa de abajo, entera
     b = b.union(simetrico(labio_trasera))
     # paso del tapón de la frontal por el extremo de arriba
-    b = b.cut(caja(-TAPON_A / 2 - 0.2, TAPON_A / 2 + 0.2, SUELO, Y_CORTE + 0.1, TAPON_Z0 - 0.2, LARGO + 1))
+    b = b.cut(caja(-TAPON_A / 2 - HOLG, TAPON_A / 2 + HOLG, SUELO, Y_CORTE + 0.1, TAPON_Z0 - HOLG, LARGO + 1))
     # pared inferior de 1,4 junto a la placa
     b = b.cut(caja(-PCB_MEDIO, PCB_MEDIO, SUELO, Y_CORTE + 0.1, PCB_Z0, PARED + 0.1))
     b = b.union(cuna_placa().intersect(exterior()))
@@ -367,7 +402,7 @@ def bloque_teclas() -> cq.Workplane:
     """Collares de las teclas y asiento de la placa (cuelgan de la cara)."""
     bloque = contorno_placa(ASIENTO, ASIENTO_Z, Y_PLACA0, FONDO - PARED + 0.1)
     for _, x, z in TECLAS:
-        bloque = bloque.union(redondeado(x, z, APERTURA + 2 * COLLAR, APERTURA + 2 * COLLAR, 4.0,
+        bloque = bloque.union(redondeado(x, z, APERTURA + 2 * COLLAR, APERTURA + 2 * COLLAR, RADIO,
                                          Y_PLACA1, FONDO - PARED + 0.1))
     return bloque.cut(contorno_placa(HOLG_PLACA, HOLG_PLACA, Y_PLACA0 - 1, Y_PLACA1))
 
@@ -385,10 +420,20 @@ def nervios_guia(x: float, z: float) -> cq.Workplane:
     return unir(nervios[0], *nervios[1:])
 
 
+def topes_tecla(x: float, z: float) -> cq.Workplane:
+    """Cuatro resaltes en la boca, apoyados en la placa: si se golpea la tecla en un borde, el faldón
+    apoya en ellos y el golpe no dobla el poste del vástago (como el faldón del Accept v4)."""
+    y1 = Y_PLACA1 + TECLA_W0 - RECORRIDO - TOPE_HOLG
+    a, m, w = TOPE_X, APERTURA / 2 + 0.1, TOPE_L / 2
+    p = [caja(x + s * a if s > 0 else x - m, x + m if s > 0 else x - a, Y_PLACA1, y1, z - w, z + w) for s in (-1, 1)]
+    p += [caja(x - w, x + w, Y_PLACA1, y1, z + a if s > 0 else z - m, z + m if s > 0 else z - a) for s in (-1, 1)]
+    return unir(p[0], *p[1:])
+
+
 def pisador() -> cq.Workplane:
     """Pisador único sobre la carcasa metálica del USB-C (los cantos del PCB, libres para los cables)."""
     y_usb = PCB_Y + PCB_T + USB_TOP
-    return caja(-4, 4, y_usb + 0.15, FONDO - PARED + 0.1, 3.0, 7.0).edges("|X and <Y").chamfer(0.6)
+    return caja(-4, 4, y_usb + PISADOR_HOLG, FONDO - PARED + 0.1, 3.0, 7.0).edges("|X and <Y").chamfer(0.6)
 
 
 @lru_cache(None)
@@ -401,9 +446,9 @@ def make_frontal() -> cq.Workplane:
         a, b = sorted((s * (PLACA_MEDIO + ASIENTO - 0.05), s * (X_PARED + 0.1)))
         f = f.union(caja(a, b, RELLENO_Y, FONDO - PARED + 0.1, PARED + 0.1, Z_TAPA + 0.1))
     for _, x, z in TECLAS:
-        f = f.cut(redondeado(x, z, APERTURA, APERTURA, TECLA_R + HOLG_BROCAL, Y_PLACA1, FONDO + 1))
+        f = f.cut(redondeado(x, z, APERTURA, APERTURA, BOCA_R, Y_PLACA1, FONDO + 1))
     for _, x, z in TECLAS:
-        f = f.union(nervios_guia(x, z))
+        f = f.union(nervios_guia(x, z)).union(topes_tecla(x, z))
     # tapón de traba: cierra el extremo de arriba y aloja el diente de la lengüeta
     tapon = exterior().intersect(caja(-TAPON_A / 2, TAPON_A / 2, TAPON_Y, Y_CORTE + 0.1, TAPON_Z0, LARGO + 1))
     tapon = tapon.union(caja(-TAPON_A / 2, TAPON_A / 2, Y_CORTE, FONDO - PARED + 0.1, TAPON_Z0, LARGO - PARED + 0.1))
@@ -460,6 +505,51 @@ def soldaduras() -> cq.Workplane:
     return caja(-6.5, 6.5, top, top + 1.5, PCB_FIN - 2.5, PCB_FIN + 2.0)
 
 
+CABLE_D = 1.3           # AWG 28 de silicona (≈ 1,2–1,3 de diámetro exterior)
+
+
+def pads() -> dict[str, tuple[float, float, float]]:
+    """Almohadillas según el plano oficial de Waveshare (cara de componentes, USB abajo): GP9, GP11 y GP13
+    en el canto opuesto al USB (a 3,92 / 6,46… del canto, paso 2,54) y GND la 2.ª del lado (1,59 + 2,54).
+    «x» positiva queda a la izquierda mirando las teclas."""
+    y = PCB_Y + PCB_T + CABLE_D / 2
+    z = PCB_FIN - 1.38
+    return {"GP9": (5.08, y, z), "GP11": (0.0, y, z), "GP13": (-5.08, y, z), "GND": (-7.62, y, PCB_Z0 + 4.13)}
+
+
+def rutas_cables() -> dict[str, list[tuple[float, float, float]]]:
+    """Camino de cada hilo, de junto a los pines de su switch a su almohadilla."""
+    p = pads()
+    z_ar, z_me, z_ab = (k[2] for k in TECLAS)
+    sube = PCB_FIN + 2.3          # pasados los pines de la tecla de abajo, cada hilo va a su almohadilla
+    return {
+        # arriba: pasillo izquierdo (x +6,15), junto a los pines
+        "GP9": [(6.15, 5.4, z_ar), (6.15, 5.4, sube), (5.08, 5.6, PCB_FIN + 0.8), p["GP9"]],
+        # medio: por el centro, por debajo de las puntas de los pines
+        "GP11": [(0.0, SUELO + 0.75, z_me), (0.0, SUELO + 0.75, sube), (0.0, 5.4, PCB_FIN + 0.9), p["GP11"]],
+        # abajo: pasillo derecho (x −6,15)
+        "GP13": [(-6.15, 5.15, z_ab), (-6.15, 5.15, sube), (-5.08, 5.4, PCB_FIN + 0.8), p["GP13"]],
+        # masa: puente por los tres switches (pasillo derecho, arriba) y baja por encima del botón
+        "GND": [(-6.15, 6.52, z_ar), (-6.15, 6.52, sube), (-7.2, 7.9, 20.0), (-7.6, 7.9, 14.0), p["GND"]],
+    }
+
+
+def tubo(puntos, d: float) -> cq.Workplane:
+    piezas = []
+    for a, b in zip(puntos, puntos[1:]):
+        va, vb = cq.Vector(*a), cq.Vector(*b)
+        v = vb - va
+        piezas.append(cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2, v.Length, va, v.normalized())))
+    for q in puntos[1:-1]:
+        piezas.append(cq.Workplane("XY").add(cq.Solid.makeSphere(d / 2, cq.Vector(*q), angleDegrees1=-90,
+                                                                 angleDegrees2=90, angleDegrees3=360)))
+    return unir(piezas[0], *piezas[1:])
+
+
+def largo_ruta(pts) -> float:
+    return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
 def capuchon() -> cq.Workplane:
     """Capuchón grande de un cable USB-C (15 × 9, como el nicho del Accept)."""
     return caja(-7.5, 7.5, USB_Y - 4.5, USB_Y + 4.5, -25.0, 0.0)
@@ -487,7 +577,8 @@ def para_imprimir() -> dict[str, cq.Workplane]:
     plac = make_placa().rotate((0, 0, 0), (1, 0, 0), -90)           # cara superior en la cama
     tec = make_tecla().rotate((0, 0, 0), (1, 0, 0), 90)             # canto inferior en la cama, hendidura arriba
     out = {}
-    for n, p in (("trasera", tras), ("frontal", fron), ("placa", plac), ("tecla", tec)):
+    rep = make_tecla(CRUZ_A_REPUESTO).rotate((0, 0, 0), (1, 0, 0), 90)
+    for n, p in (("trasera", tras), ("frontal", fron), ("placa", plac), ("tecla", tec), ("tecla_repuesto", rep)):
         bb = p.val().BoundingBox()
         out[n] = p.translate((-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
     return out
@@ -510,7 +601,7 @@ def comprobar() -> list[str]:
         for b in nombres[i + 1:]:
             v = volumen_comun(fijas[a], fijas[b])
             ok(v < 0.01, f"{a} ∩ {b}: {v:.3f}")
-    for h, estado in ((0.0, "reposo"), (RECORRIDO, "a fondo")):
+    for h, estado in ((0.0, "reposo"), (RECORRIDO_UTIL - 0.01, "a fondo")):
         peor = {}
         for n, t in teclas_montadas(h):
             for b, p in fijas.items():
@@ -519,11 +610,18 @@ def comprobar() -> list[str]:
             _, vast = switch_mx(h)
             peor["vástago"] = max(peor.get("vástago", 0.0), volumen_comun(t, vast.translate((x, 0, z))))
         ok(max(peor.values()) < 0.01, f"teclas {estado}: máx {max(peor.values()):.3f} contra " + ", ".join(peor))
+    y0 = Y_PLACA1 + TECLA_W0
+    corona = cil_y(0, 0, POSTE_D, y0 + CRUZ_BOCA, y0 + CRUZ_BOCA + 0.2)
+    corona = corona.cut(caja(-CRUZ_L / 2, CRUZ_L / 2, y0, y0 + 2, -CRUZ_A / 2, CRUZ_A / 2)).cut(
+        caja(-CRUZ_A / 2, CRUZ_A / 2, y0, y0 + 2, -CRUZ_L / 2, CRUZ_L / 2))
+    ok(volumen_comun(make_tecla(), corona) > 0.98 * corona.val().Volume(), "el poste de la tecla llega entero hasta abajo (vástago en cruz completo)")
     ts = [t for _, t in teclas_montadas()]
     ok(all(volumen_comun(ts[i], ts[j]) < 0.01 for i in range(3) for j in range(i + 1, 3)), "tecla ∩ tecla: 0")
-    a_fondo = [t for _, t in teclas_montadas(RECORRIDO)]
+    a_fondo = [t for _, t in teclas_montadas(RECORRIDO_UTIL)]
     cara = max(t.val().BoundingBox().ymax for t in a_fondo)
-    ok(abs(cara - FONDO) < 0.05, f"a fondo la tecla queda enrasada con la cara ({cara - FONDO:+.2f} mm)")
+    mas = [t for _, t in teclas_montadas(RECORRIDO_UTIL + 0.1)]
+    ok(all(volumen_comun(t, fron) > 0.01 for t in mas), f"los topes de la boca paran la tecla a {RECORRIDO_UTIL:.1f} mm de recorrido")
+    ok(-0.05 < cara - FONDO < 0.35, f"a fondo la tecla queda casi enrasada con la cara ({cara - FONDO:+.2f} mm)")
 
     print("Electrónica y cables:")
     sold = soldaduras()
@@ -532,6 +630,12 @@ def comprobar() -> list[str]:
     margen = (Z_TECLA - 6.0) - PCB_FIN
     ok(margen >= 2.9, f"de los pines de la tecla de abajo al canto de la RP2040: {margen:.1f} mm")
     ok(Y_PINES - SUELO >= 1.8, f"bajo la punta de los pines hasta la espalda: {Y_PINES - SUELO:.1f} mm (cable y soldadura)")
+    hilos = {n: tubo(p, CABLE_D) for n, p in rutas_cables().items()}
+    for n, h in hilos.items():
+        peor = max(volumen_comun(h, q) for q in (tras, fron, plac, sw))
+        otros = max(volumen_comun(h, o) for m_, o in hilos.items() if m_ != n)
+        ok(peor < 0.01 and otros < 0.35, f"hilo {n} (Ø {CABLE_D}): cabe en su recorrido, {largo_ruta(rutas_cables()[n]):.0f} mm "
+           f"+ 40 de holgura (choque {peor:.3f}, con otros hilos {otros:.2f} mm³)")
     canal = caja(-6.7, 6.7, SUELO + 0.01, Y_PINES - 0.01, PCB_FIN + 2.0, PLACA_Z1)
     ok(volumen_comun(canal, tras) < 0.01, "canal de cables bajo los switches (|x| < 6,7) libre de costillas y ganchos")
     canal_lado = caja(5.6, 6.7, SUELO + 0.01, Y_PLACA1 - 5.0, PCB_FIN + 2.0, PLACA_Z1)
@@ -545,7 +649,7 @@ def comprobar() -> list[str]:
     for dy in (14.0, 10.0, 6.0, 3.0, 1.0, 0.0):
         v = volumen_comun(movil.translate((0, dy, DESLIZA)), base)
         ok(v < 0.05, f"bajando, a {dy:4.1f} mm (desplazada {DESLIZA:.0f}): {v:.3f}")
-    for s in (7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0):
+    for s in (8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0):
         v = volumen_comun(movil.translate((0, 0, s)), base)
         ok(v < 0.05, f"deslizando, faltan {s:3.1f} mm: {v:.3f}")
     pasa = volumen_comun(movil.translate((0, 0, 1.8)), diente_traba())
@@ -561,7 +665,7 @@ def comprobar() -> list[str]:
     tope = volumen_comun(movil.translate((0, 0, -0.6)), tras)
     ok(tope > 0.1, f"tope al final del recorrido: la frontal apoya en la tapa de abajo ({tope:.2f})")
     print("Montaje con la placa de switches en 4 mm de hundido (tecla pisada al cerrar):")
-    movil4 = unir(fron, plac, sw, *[t for _, t in teclas_montadas(RECORRIDO)])
+    movil4 = unir(fron, plac, sw, *[t for _, t in teclas_montadas(RECORRIDO_UTIL - 0.01)])
     ok(volumen_comun(movil4, tras.union(brd)) < 0.05, "cerrado con las teclas a fondo: nada choca")
 
     print("Cable USB-C:")

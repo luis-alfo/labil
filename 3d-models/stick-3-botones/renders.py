@@ -201,33 +201,9 @@ def montado(h=0.0):
 
 
 def cables():
-    """Recorrido: de cada switch baja pegado a la espalda (bajo las puntas de los pines o por los
-    pasillos de los lados) hasta el canto alto de la RP2040. Pines MX hacia el USB:
-    señal en (−3,81; −2,54) y masa en (+2,54; −5,08) respecto al centro de la tecla."""
-    y_pin = g.Y_PINES
-    y_pad = g.PCB_Y + g.PCB_T
-    z_pad = g.PCB_FIN - 1.2
-    colores = {"arriba": (0.9, 0.15, 0.1), "medio": (0.95, 0.75, 0.1), "abajo": (0.2, 0.55, 0.95)}
-    pads = {"arriba": 5.08, "medio": 0.0, "abajo": -5.08}           # GP9, GP11, GP13 (verificar serigrafía)
-    carril = {"arriba": 6.1, "medio": 4.4, "abajo": -4.4}
-    items = []
-    for n, x, z in g.TECLAS:
-        px, c = pads[n], carril[n]
-        recta = [(c, 3.0, zz) for zz in np.arange(z - 8.0, g.PCB_FIN + 4.0, -4.0)]
-        pts = [(x - 3.81, y_pin + 0.6, z - 2.54), (x - 3.81, y_pin - 0.3, z - 3.6), (0.5 * (x - 3.81 + c), 3.1, z - 5.5),
-               *recta, (c, 3.0, g.PCB_FIN + 4.0), (px, y_pad + 1.6, g.PCB_FIN + 0.8), (px, y_pad + 0.4, z_pad)]
-        items.append(tubo(pts, 0.5, colores[n], entero=True))
-    # masa: de switch a switch por el pasillo izquierdo y, por encima del canto de la placa, a la 2.ª almohadilla
-    xg = -6.1
-    for n, x, z in g.TECLAS:
-        items.append(tubo([(x + 2.54, y_pin + 0.6, z - 5.08), (x + 2.54, y_pin - 0.3, z - 6.0), (-1.0, 3.1, z - 7.0),
-                           (xg, 3.0, z - 8.0)], 0.5, (0.05, 0.05, 0.05), entero=True))
-    z_alto = g.TECLAS[0][2]
-    recta = [(xg, 3.0, zz) for zz in np.arange(z_alto - 8.0, g.PCB_FIN + 3.0, -4.0)]
-    items.append(tubo([*recta, (xg, 3.0, g.PCB_FIN + 3.0), (-7.6, 7.2, g.PCB_FIN - 2.0),
-                       (-7.6, 7.2, g.PCB_Z0 + 7.0), (-7.6, y_pad + 0.4, g.PCB_Z0 + 4.1)], 0.5, (0.05, 0.05, 0.05),
-                      entero=True))
-    return items
+    """Los recorridos que comprueba generate_stl.py (rutas_cables), con su diámetro real."""
+    colores = {"GP9": (0.9, 0.15, 0.1), "GP11": (0.95, 0.75, 0.1), "GP13": (0.2, 0.55, 0.95), "GND": (0.05, 0.05, 0.05)}
+    return [malla(g.tubo(p, g.CABLE_D), colores[n], entero=True) for n, p in g.rutas_cables().items()]
 
 
 def mano():
@@ -349,10 +325,10 @@ def main():
     zm = g.TECLAS[1][2]
     cab = lambda h: [malla(g.make_trasera(), CLARO), malla(g.make_frontal(), CUERPO), malla(g.make_placa(), BLANCO)] + \
         placa_real() + switches(h) + teclas(h)
-    for n, h in (("s2", 0.0), ("s3", g.RECORRIDO)):
+    for n, h in (("s2", 0.0), ("s3", g.RECORRIDO_UTIL)):
         vista(v(n), cab(h), (0, 0, 1), arriba=(0, 1, 0), corte=((0, 0, zm), (0, 0, -1)), tam=(1000, 1000))
     lamina(OUT / "seccion.png", [(v("s1"), "corte longitudinal (x = 0)"), (v("s2"), "por la tecla del medio · reposo"),
-                                 (v("s3"), "el mismo corte · a fondo (4 mm)")], 3, 5.5, 7)
+                                 (v("s3"), "el mismo corte · tecla en los topes (3,7 mm)")], 3, 5.5, 7)
 
     # 4 · teclas
     t = g.make_tecla()
@@ -389,7 +365,7 @@ def main():
     zona = g.caja(-30, 30, -1, 14, g.LARGO - 14, g.LARGO + 1)
     vista(v("c5"), [malla(g.make_trasera().intersect(zona), CLARO), malla(g.make_frontal().intersect(zona), ROJO)],
           (1, 0, 0), corte=((0.01, 0, 0), (-1, 0, 0)), tam=(900, 900), zoom=1.15)
-    lamina(OUT / "cierre.png", [(v("c1"), "1 · bajar la frontal 8 mm adelantada"), (v("c2"), "2 · apoyar"),
+    lamina(OUT / "cierre.png", [(v("c1"), f"1 · bajar la frontal {g.DESLIZA:.0f} mm adelantada"), (v("c2"), "2 · apoyar"),
                                 (v("c3"), "3 · deslizar hacia el USB: clic"), (v("c4"), "lengüeta (37 mm) en la espalda"),
                                 (v("c5"), "corte: tapón y tapa (rojo), diente y ranura")], 5, 4.2, 6.2,
            "cierre sin tornillos")

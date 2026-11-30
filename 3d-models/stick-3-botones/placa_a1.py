@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Proyectos de Bambu Studio para la A1: `stick_3_botones_A1.3mf` (3 placas, una por color, sin purgas
-entre piezas: gris PLA Tough, blanco y rojo) y `stick_3_botones_pruebas_A1.3mf` (las 3 pruebas en una placa). No corre en CI: descarga
-los perfiles oficiales de Bambu (llaveros/st26/fuente/bbl_profiles.py). Antes: generate_stl.py y test_*.py.
+"""Proyecto de Bambu Studio para la A1: `stick_3_botones_A1.3mf`, con todo lo que se imprime: 3 placas,
+una por color, sin purgas entre piezas (1 gris PLA Tough · 2 blanco · 3 rojo). Las dos de teclas llevan una
+tecla de repuesto con la cruz un poco más holgada (1,40; punto hundido bajo el techo). No corre en CI:
+descarga los perfiles oficiales de Bambu (llaveros/st26/fuente/bbl_profiles.py). Antes: generate_stl.py.
 
     uv run --with trimesh --with numpy --with matplotlib 3d-models/stick-3-botones/placa_a1.py
 """
@@ -37,12 +38,11 @@ PASO = CAMA * 1.2                                   # separación entre placas e
 STICK = [
     ("1 · base (gris, PLA Tough)", [("trasera", "trasera", 1, (80, 128)), ("frontal", "frontal", 1, (128, 128)),
                                     ("placa de switches", "placa", 1, (170, 128))]),
-    ("2 · dos teclas (blanco)", [("tecla del medio", "tecla", 2, (115, 128)), ("tecla de abajo", "tecla", 2, (141, 128))]),
-    ("3 · tecla de arriba (rojo)", [("tecla de arriba", "tecla", 3, (128, 128))]),
+    ("2 · teclas blancas", [("tecla del medio", "tecla", 2, (102, 128)), ("tecla de abajo", "tecla", 2, (128, 128)),
+                            ("repuesto blanco, cruz 1,40", "tecla_repuesto", 2, (154, 128))]),
+    ("3 · tecla roja (arriba)", [("tecla de arriba", "tecla", 3, (115, 128)),
+                                 ("repuesto rojo, cruz 1,40", "tecla_repuesto", 3, (141, 128))]),
 ]
-PRUEBAS = [("pruebas: cierre, tecla y USB (gris)", [("prueba cierre", "test_cierre", 1, (88, 128)),
-                                                    ("prueba tecla", "test_tecla", 1, (168, 90)),
-                                                    ("prueba usb", "test_usb", 1, (168, 170))])]
 
 
 def ajustes():
@@ -70,6 +70,13 @@ def ajustes():
     cfg["filament_settings_id"] = [GRIS, COLOR, COLOR]
     cfg["filament_ids"] = [gris.get("filament_id", ""), basico.get("filament_id", ""), basico.get("filament_id", "")]
     cfg["default_filament_profile"] = [GRIS]
+    # Lo que la interfaz de Bambu Studio 2.9 exige: sin esto dice «Invalid configuration file» y abre las
+    # placas vacías (la línea de comandos sí lo tragaba, así que laminar por CLI no lo detecta)
+    cfg["filament_self_index"] = [str(i + 1) for i in range(len(COLORES))]
+    cfg["filament_map"] = ["1"] * len(COLORES)
+    cfg["flush_multiplier"] = ["1"]
+    cfg.pop("different_settings_to_system", None)
+    cfg.pop("inherits_group", None)
     return cfg
 
 
@@ -169,4 +176,3 @@ def escribir(ruta: Path, titulo: str, placas) -> None:
 
 if __name__ == "__main__":
     escribir(AQUI / "stick_3_botones_A1.3mf", "Stick de 3 botones", STICK)
-    escribir(AQUI / "stick_3_botones_pruebas_A1.3mf", "Stick de 3 botones · pruebas", PRUEBAS)

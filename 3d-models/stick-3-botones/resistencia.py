@@ -16,7 +16,10 @@ Todo lo que se dobla con tensión a lo largo de «y» (paredes, ganchos, faldone
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -46,7 +49,10 @@ ALTURA = 0.75           # m, de la mesa al suelo
 TAU = 0.4e-3            # s, duración del choque en suelo duro (0,3–1 ms en aparatos de plástico)
 MU = 0.2                # rozamiento PLA–PLA
 
-OBJ_USO, OBJ_ABUSO, OBJ_CAIDA = 2.0, 1.5, 1.5
+OBJ_USO, OBJ_ABUSO, OBJ_CAIDA = 2.0, 2.0, 2.0      # se imprime una sola vez: FS ≥ 2 en todo
+F_GOLPE = 100.0         # N, golpe sobre una tecla
+F_CABLE = 20.0          # N, tirar, empujar o torcer el cable
+FEM = Path(__file__).with_name("fem.json")
 TORSION = 2000.0        # N·mm: retorcerlo con las dos manos (agarre ~300 N, μ 0,5, radio 13 mm)
 
 
@@ -120,6 +126,25 @@ def torsion(polys, h: float = 0.1) -> tuple[float, float]:
     return 2 * phi.sum() * h * h, grad
 
 
+def huella() -> str:
+    """Resumen de la geometría que analiza fem.py: si cambia, fem.json queda caducado."""
+    v = []
+    for p in (g.make_trasera(), g.make_frontal(), g.make_tecla()):
+        s = p.val()
+        v += [round(s.Volume(), -1), round(s.Area(), -1)]
+    return hashlib.sha1(json.dumps(v).encode()).hexdigest()[:12]
+
+
+def peor_fem(bloques: dict) -> tuple[str, float, float, str, float]:
+    """De varios resúmenes de fem.py, la tensión con menos margen: (dónde, σ p99,5, límite, capa, máx)."""
+    lim = {"entre_traccion": (S_ENTRE, "entre capas"), "entre_cortante": (T_ENTRE, "cortante, ent."),
+           "capa_traccion": (S_CAPA, "en capa")}
+    lista = [(lim[k][0] / max(r[k]["p995"], 1e-6), n, r[k]["p995"], lim[k][0], lim[k][1], r[k]["max"])
+             for n, r in bloques.items() for k in lim]
+    _, n, s, l, capa, mx = min(lista)
+    return n, s, l, capa, mx
+
+
 # ───────────────── tabla ─────────────────
 class Tabla:
     def __init__(self):
@@ -153,13 +178,13 @@ def calcular() -> list[str]:
     # ── caídas ──
     gr = "caída plana: espalda"
     f = m["conjunto"] * a
-    huella = shapely.box(-g.PLACA_MEDIO, g.PLACA_Z0, g.PLACA_MEDIO, g.PLACA_Z1)
+    marco = shapely.box(-g.PLACA_MEDIO, g.PLACA_Z0, g.PLACA_MEDIO, g.PLACA_Z1)
     for _, x, z in g.TECLAS:
-        huella = huella.difference(shapely.box(x - g.PLACA_REBAJE / 2, z - g.PLACA_REBAJE / 2,
+        marco = marco.difference(shapely.box(x - g.PLACA_REBAJE / 2, z - g.PLACA_REBAJE / 2,
                                                x + g.PLACA_REBAJE / 2, z + g.PLACA_REBAJE / 2))
     costillas = shapely.union_all([shapely.box(s * x0, z0, s * x1, z1) if s > 0 else shapely.box(-x1, z0, -x0, z1)
                                    for x0, x1, z0, z1 in g.costillas_placa() for s in (-1, 1)])
-    apoyo = huella.intersection(costillas).area
+    apoyo = marco.intersection(costillas).area
     t.caso(gr, "placa de switches sobre las costillas", f"{f:.0f} N", f / apoyo, S_CAPA, "compresión", OBJ_CAIDA,
            f"{apoyo:.0f} mm² de apoyo")
     f = M_RP2040 * a
@@ -176,8 +201,9 @@ def calcular() -> list[str]:
     f = (m["conjunto"] - 3 * m["tecla"]) * a
     w = f / (g.PLACA_Z1 - g.PLACA_Z0)
     tt = g.ASIENTO - g.HOLG_PLACA
-    t.caso(gr, f"asiento de la placa, a los lados ({tt:.1f} mm)", f"{f:.0f} N", 6 * w * g.PLACA_T / 2 / tt ** 2,
-           S_ENTRE, "entre capas", OBJ_CAIDA)
+    brazo_a = g.RELLENO_Y - (g.Y_PLACA0 + g.PLACA_T / 2)          # por encima, el relleno lo une a la pared
+    t.caso(gr, f"asiento de la placa, a los lados ({tt:.1f} mm)", f"{f:.0f} N", 6 * w * brazo_a / tt ** 2,
+           S_ENTRE, "entre capas", OBJ_CAIDA, f"brazo {brazo_a:.1f} mm hasta el relleno")
     f = M_RP2040 * a
     brazo = g.PCB_Y + g.PCB_T / 2 - g.SUELO
     t.caso(gr, f"guía lateral de la RP2040 ({g.GUIA_T:.1f} mm)", f"{f:.0f} N",
@@ -186,7 +212,7 @@ def calcular() -> list[str]:
     w = f / (g.Z_TAPA - g.PARED)
     t.caso(gr, f"escalón de las paredes ({g.LABIO_X:.1f} × {g.LABIO_Y:.1f})", f"{f:.0f} N",
            6 * w * g.LABIO_Y / 2 / g.LABIO_X ** 2, S_ENTRE, "entre capas", OBJ_CAIDA,
-           "sin él, 4 ganchos se llevaban el golpe: 29 MPa")
+           "sin él, los ganchos se llevaban el golpe")
     f = m["tecla"] * a
     solape = (g.FONDO - 0.8) - (g.Y_PLACA1 + g.TECLA_W0)
     t.caso(gr, "tecla contra un nervio guía", f"{f:.0f} N", f / (solape * 1.0), S_CAPA, "aplastamiento", OBJ_CAIDA,
@@ -210,22 +236,26 @@ def calcular() -> list[str]:
            6 * f * brazo / (2 * ancho * 3.0 ** 2), S_ENTRE, "entre capas", OBJ_CAIDA)
 
     # ── teclas ──
+    fem = json.loads(FEM.read_text()) if FEM.exists() else None
+    if fem is None or fem.get("huella") != huella():
+        t.fallos.append("fem.json no existe o es de otra geometría: ejecutar fem.py")
+        print("  ✗ fem.json no existe o es de otra geometría: ejecutar fem.py")
     gr = "golpe sobre una tecla"
-    f = 50.0
-    vuelo = g.TECLA / 2 - g.POSTE_D / 2
-    r_esf = (8.2 ** 2 + g.HUNDIDO ** 2) / (2 * g.HUNDIDO)
-    hund = g.HUNDIDO - (r_esf - math.sqrt(r_esf ** 2 - (g.POSTE_D / 2) ** 2))
-    techo = g.TECLA_W1 - g.TECLA_TECHO - hund
-    t.caso(gr, f"techo de la tecla, en el canto ({techo:.1f} mm)", f"{f:.0f} N en el borde",
-           6 * f * vuelo / (g.TECLA * techo ** 2), S_CAPA, "en capa", OBJ_ABUSO,
-           "el faldón de ese lado reparte la carga a todo el ancho")
+    if fem and "tecla" in fem:
+        for caso, c in fem["tecla"]["casos"].items():
+            n, s, l, capa, mx = peor_fem({"poste": c["poste"], "faldón y techo": c["cuerpo"]})
+            t.caso(gr, f"FEM, en el {caso}: {n}", f"{F_GOLPE:.0f} N", s, l, capa, OBJ_ABUSO,
+                   f"topes {c['topes_N']:.0f} N, flecha {c['flecha_mm']:.2f} mm, máx. puntual {mx:.0f} MPa")
+    f = F_GOLPE
     vuelo = (g.PLACA_REBAJE - g.SW_HUECO) / 2
     t.caso(gr, "chapa de la placa alrededor del switch", f"{f:.0f} N",
            6 * (f / (4 * g.SW_HUECO) * vuelo) / g.PLACA_CHAPA ** 2, S_CAPA, "en capa", OBJ_ABUSO,
-           "el marco apoya en un carril continuo (antes, en costillas a 22 mm: 85 MPa)")
+           "el marco apoya en un carril continuo")
     cruz = 2 * g.CRUZ_L * g.CRUZ_A - g.CRUZ_A ** 2
-    t.caso(gr, "poste de la tecla (compresión)", f"{f:.0f} N", f / (math.pi * g.POSTE_D ** 2 / 4 - cruz), S_CAPA,
-           "compresión", OBJ_ABUSO)
+    t.caso(gr, "poste en cruz, todo el golpe por el vástago", f"{f:.0f} N", f / (math.pi * g.POSTE_D ** 2 / 4 - cruz),
+           S_CAPA, "compresión", OBJ_ABUSO)
+    tope = 4 * g.TOPE_L * (g.APERTURA / 2 - g.TOPE_X)
+    t.caso(gr, "topes de la boca (un solo tope)", f"{f:.0f} N", f / (tope / 4), S_CAPA, "compresión", OBJ_ABUSO)
 
     gr = "golpe lateral en tecla"
     f = 30.0
@@ -278,22 +308,31 @@ def calcular() -> list[str]:
                "las dos carcasas sin trabajar juntas (del lado seguro)")
 
     gr = "retorcer"
-    tor = TORSION
-    peor = (0, "", 0)
-    for n, ps in secc.items():
-        res = {k: torsion(p) for k, p in ps.items()}
-        jt = sum(r[0] for r in res.values())
-        for k, (j, gmax) in res.items():
-            s = tor * gmax / jt
-            if s > peor[0]:
-                peor = (s, f"{k}, {n}", jt)
-    t.caso(gr, f"paredes: {peor[1]}", f"{tor / 1000:.0f} N·m", peor[0], T_ENTRE, "cortante, ent.", OBJ_ABUSO,
-           f"secciones abiertas (del lado seguro), J = {peor[2]:.0f} mm⁴, giro {math.degrees(tor * 80 / (G * peor[2])):.1f}° "
-           f"en 80 mm; con FS {OBJ_ABUSO} aguanta {T_ENTRE / peor[0] * tor / OBJ_ABUSO / 1000:.1f} N·m")
+    if fem and "torsion" in fem:
+        tf = fem["torsion"]
+        for pieza, d in tf["piezas"].items():
+            n, s, l, capa, mx = peor_fem({pieza: d["entre_manos"]})
+            t.caso(gr, f"FEM, {pieza} entre las manos", f"{tf['par_Nmm'] / 1000:.0f} N·m", s, l, capa, OBJ_ABUSO,
+                   f"se lleva el {d['parte_del_par']:.0%} del par, máx. puntual {mx:.1f} MPa, giro {tf['giro_grados']:.1f}°")
+    abierto = {n: {k: torsion(p) for k, p in ps.items()} for n, ps in secc.items()}
+    sv = max(TORSION * r[1] / sum(x[0] for x in res.values()) for res in abierto.values() for r in res.values())
+    print(f"  · cota pesimista sin extremos que frenen el alabeo (Saint-Venant, secciones abiertas): {sv:.1f} MPa; "
+          "es el método que daba FS 1,0 y no representa un cuerpo de 52 mm libres entre dos tapas macizas")
 
     # ── cable ──
+    gr = "cable USB, empujar"
+    topes = 2 * (g.PCB_MEDIO - 6.8) * g.PCB_T
+    t.caso(gr, "canto de la RP2040 contra los topes de esquina", f"{F_CABLE:.0f} N", F_CABLE / topes, S_CAPA,
+           "compresión", OBJ_ABUSO)
+    ancho = g.PCB_MEDIO + g.GUIA_T - 6.8
+    t.caso(gr, "raíz de los topes de esquina", f"{F_CABLE:.0f} N",
+           6 * F_CABLE * (g.PCB_Y + g.PCB_T / 2 - g.SUELO) / (2 * ancho * 3.0 ** 2), S_ENTRE, "entre capas", OBJ_ABUSO)
+    gr = "cable USB, tirar"
+    apoyo = (g.PCB_A - g.USB_VENT_A) * g.PCB_T
+    t.caso(gr, "canto de la RP2040 contra la pared, junto a la ventana", f"{F_CABLE:.0f} N", F_CABLE / apoyo, S_CAPA,
+           "compresión", OBJ_ABUSO, "el conector a la placa lo aguantan sus soldaduras: sin calcular")
     gr = "cable USB tirado de lado"
-    f, cap, ins = 20.0, 25.0, 6.5
+    f, cap, ins = F_CABLE, 25.0, 6.5
     fv = f * (1 + cap / ins)
     area = (g.PCB_Z0 - (g.PCB_Z0 - g.USB_VUELA)) * (g.USB_TOP + g.PCB_T - 0.2)
     t.caso(gr, "receptáculo contra el borde de la ventana", f"{f:.0f} N a {cap:.0f} mm",
@@ -331,11 +370,18 @@ def calcular() -> list[str]:
            6 * fx * brazo / (g.GANCHO_L * bb ** 2), S_ENTRE, "entre capas", OBJ_ABUSO,
            f"cuña a 45° con rozamiento {MU}")
     labio = (g.GANCHO_Y - g.GANCHO_HOLG * math.sqrt(2) + (g.X_PARED - g.GANCHO_XV)) - g.Y_CORTE
+    largo_l = min(g.GANCHO_L, g.DESLIZA - 0.3)
     t.caso(gr, f"labio del bolsillo ({labio:.1f} mm en su borde)", f"{f:.0f} N en uno solo",
-           6 * f * (g.GANCHO_VUELO / 2) / (g.GANCHO_L * labio ** 2), S_ENTRE, "entre capas", OBJ_ABUSO)
+           6 * f * (g.GANCHO_VUELO / 2) / (largo_l * labio ** 2), S_ENTRE, "entre capas", OBJ_ABUSO)
 
+    duro = 0.25e-3
+    peor = min((fi for fi in t.filas if fi[0].startswith("caída")), key=lambda fi: fi[6])
+    print(f"  · si el suelo fuera más duro ({duro * 1000:.2f} ms en vez de {TAU * 1000:.1f}), las caídas bajan a "
+          f"FS × {duro / TAU:.2f}: la peor quedaría en {peor[6] * duro / TAU:.1f} ({peor[1]})")
+    minimo = min(fi[6] for fi in t.filas)
+    print(f"  {len(t.filas)} comprobaciones · FS mínimo {minimo:.1f}")
     if t.fallos:
-        print("  NO LLEGA (aviso, no para la generación):\n    " + "\n    ".join(t.fallos))
+        print("  NO LLEGA:\n    " + "\n    ".join(t.fallos))
     print("  Sin calcular: retención de los clips del switch en la placa (dato de Cherry desconocido), soldaduras y "
           "conector USB-C, rotura por impacto con entalla (Charpy) y el desgaste de las caras de 45°.")
     return t.fallos
