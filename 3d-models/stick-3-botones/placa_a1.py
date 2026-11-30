@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Proyectos de Bambu Studio para la A1: `stick_3_botones_A1.3mf` (3 placas, una por color, sin purgas
-entre piezas) y `stick_3_botones_pruebas_A1.3mf` (las 3 pruebas en una placa). No corre en CI: descarga
+entre piezas: gris PLA Tough, blanco y rojo) y `stick_3_botones_pruebas_A1.3mf` (las 3 pruebas en una placa). No corre en CI: descarga
 los perfiles oficiales de Bambu (llaveros/st26/fuente/bbl_profiles.py). Antes: generate_stl.py y test_*.py.
 
     uv run --with trimesh --with numpy --with matplotlib 3d-models/stick-3-botones/placa_a1.py
@@ -24,23 +24,25 @@ from matplotlib.collections import PolyCollection  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1] / "llaveros" / "st26" / "fuente"))
-from make_3mf import APP_VERSION, MODEL_HEAD, mesh_xml, project_settings  # noqa: E402
+from bbl_profiles import resolved  # noqa: E402
+from make_3mf import APP_VERSION, META_KEYS, MODEL_HEAD, mesh_xml, project_settings  # noqa: E402
 
-COLORES = ["#161616", "#FFFFFF", "#24E824"]       # 1 negro · 2 blanco · 3 verde señal
+COLORES = ["#8E9089", "#FFFFFF", "#C12E1F"]       # 1 gris · 2 blanco · 3 rojo
+GRIS = "Bambu PLA Tough @BBL A1"                    # la base, en PLA Tough (decisión de Luis)
+COLOR = "Bambu PLA Basic @BBL A1"                   # las teclas
 CAMA = 256.0
 PASO = CAMA * 1.2                                   # separación entre placas en Bambu Studio
 
 # (nombre, STL, filamento, centro en su placa)
 STICK = [
-    ("1 · carcasas (negro)", [("trasera", "trasera", 1, (92, 128)), ("frontal", "frontal", 1, (164, 128))]),
-    ("2 · placa y teclas (blanco)", [("placa de switches", "placa", 2, (100, 128)),
-                                     ("tecla izquierda", "tecla", 2, (150, 114)),
-                                     ("tecla derecha", "tecla", 2, (150, 142))]),
-    ("3 · tecla de arriba (verde)", [("tecla alta", "tecla", 3, (128, 128))]),
+    ("1 · base (gris, PLA Tough)", [("trasera", "trasera", 1, (80, 128)), ("frontal", "frontal", 1, (128, 128)),
+                                    ("placa de switches", "placa", 1, (170, 128))]),
+    ("2 · dos teclas (blanco)", [("tecla del medio", "tecla", 2, (115, 128)), ("tecla de abajo", "tecla", 2, (141, 128))]),
+    ("3 · tecla de arriba (rojo)", [("tecla de arriba", "tecla", 3, (128, 128))]),
 ]
-PRUEBAS = [("pruebas: cierre, tecla y USB", [("prueba cierre", "test_cierre", 1, (82, 128)),
-                                             ("prueba tecla", "test_tecla", 1, (170, 90)),
-                                             ("prueba usb", "test_usb", 1, (178, 170))])]
+PRUEBAS = [("pruebas: cierre, tecla y USB (gris)", [("prueba cierre", "test_cierre", 1, (88, 128)),
+                                                    ("prueba tecla", "test_tecla", 1, (168, 90)),
+                                                    ("prueba usb", "test_usb", 1, (168, 170))])]
 
 
 def ajustes():
@@ -52,12 +54,23 @@ def ajustes():
         "brim_type": "no_brim",
         "curr_bed_type": "Textured PEI Plate",
         "enable_prime_tower": "0",
-        "flush_volumes_matrix": ["0", "560", "480", "180", "0", "220", "200", "420", "0"],
+        "flush_volumes_matrix": ["0", "300", "300", "420", "0", "420", "420", "300", "0"],
         "flush_volumes_vector": ["140"] * (2 * len(COLORES)),
         "flush_multiplier": "1",
     }
-    return project_settings("Bambu Lab A1 0.4 nozzle", "0.20mm Standard @BBL A1",
-                            "Bambu PLA Basic @BBL A1", COLORES, over)
+    cfg = project_settings("Bambu Lab A1 0.4 nozzle", "0.20mm Standard @BBL A1", GRIS, COLORES, over)
+    # las ranuras 2 y 3 llevan su propio perfil (PLA Basic)
+    basico = resolved("filament", COLOR)
+    for k, v in basico.items():
+        if k in META_KEYS or not isinstance(v, list) or len(v) != 1:
+            continue
+        if isinstance(cfg.get(k), list) and len(cfg[k]) == len(COLORES):
+            cfg[k] = [cfg[k][0], v[0], v[0]]
+    gris = resolved("filament", GRIS)
+    cfg["filament_settings_id"] = [GRIS, COLOR, COLOR]
+    cfg["filament_ids"] = [gris.get("filament_id", ""), basico.get("filament_id", ""), basico.get("filament_id", "")]
+    cfg["default_filament_profile"] = [GRIS]
+    return cfg
 
 
 def miniatura(piezas) -> bytes:
@@ -68,7 +81,7 @@ def miniatura(piezas) -> bytes:
         n = np.cross(m.vertices[caras[:, 1]] - m.vertices[caras[:, 0]], m.vertices[caras[:, 2]] - m.vertices[caras[:, 0]])
         arriba = n[:, 2] > 0
         luz = 0.55 + 0.45 * np.clip(n[arriba, 2] / (np.linalg.norm(n[arriba], axis=1) + 1e-9), 0, 1)
-        base = np.array(matplotlib.colors.to_rgb("#3a3a3a" if color == "#161616" else color))
+        base = np.array(matplotlib.colors.to_rgb(color))
         ax.add_collection(PolyCollection(m.vertices[caras[arriba]][:, :, :2] + (cx, cy),
                                          facecolors=np.clip(base[None] * luz[:, None], 0, 1), linewidths=0))
     ax.set_xlim(0, CAMA)

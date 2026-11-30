@@ -12,7 +12,7 @@ from pruebas import exportar
 
 
 def main() -> None:
-    z = g.Z_BAJAS + g.DZ_ALTA
+    z = g.TECLAS[0][2]
     corte = g.caja(-13, 13, g.Y_PLACA0, g.FONDO + 1, z - 11.6, z + 11.6)
     cara = g.make_frontal().intersect(corte)
     cara = cara.solids(cq_mayor()).translate((0, 0, -z)).rotate((0, 0, 0), (1, 0, 0), -90)
