@@ -1,0 +1,220 @@
+{
+ "huella": "7f26b76cf232",
+ "torsion": {
+  "par_Nmm": 2000.0,
+  "giro_grados": 1.13,
+  "agarre_mm": 22.0,
+  "h": 1.2,
+  "piezas": {
+   "trasera": {
+    "parte_del_par": 0.509,
+    "entre_manos": {
+     "entre_traccion": {
+      "p995": 0.57,
+      "max": 5.4
+     },
+     "entre_cortante": {
+      "p995": 1.48,
+      "max": 3.44
+     },
+     "capa_traccion": {
+      "p995": 4.16,
+      "max": 10.61
+     },
+     "capa_compresion": {
+      "p995": 2.09,
+      "max": 5.8
+     }
+    },
+    "toda": {
+     "entre_traccion": {
+      "p995": 1.13,
+      "max": 14.11
+     },
+     "entre_cortante": {
+      "p995": 1.66,
+      "max": 5.19
+     },
+     "capa_traccion": {
+      "p995": 4.37,
+      "max": 13.7
+     },
+     "capa_compresion": {
+      "p995": 2.29,
+      "max": 12.51
+     }
+    }
+   },
+   "frontal": {
+    "parte_del_par": 0.491,
+    "entre_manos": {
+     "entre_traccion": {
+      "p995": 0.68,
+      "max": 3.84
+     },
+     "entre_cortante": {
+      "p995": 2.13,
+      "max": 3.58
+     },
+     "capa_traccion": {
+      "p995": 4.1,
+      "max": 11.76
+     },
+     "capa_compresion": {
+      "p995": 2.14,
+      "max": 7.67
+     }
+    },
+    "toda": {
+     "entre_traccion": {
+      "p995": 1.2,
+      "max": 15.18
+     },
+     "entre_cortante": {
+      "p995": 2.05,
+      "max": 6.18
+     },
+     "capa_traccion": {
+      "p995": 3.96,
+      "max": 16.03
+     },
+     "capa_compresion": {
+      "p995": 2.13,
+      "max": 12.55
+     }
+    }
+   }
+  }
+ },
+ "tecla": {
+  "fuerza_N": 100.0,
+  "h": 0.8,
+  "hueco_switch_mm": 0.4,
+  "hueco_tope_mm": 0.0,
+  "casos": {
+   "centro": {
+    "topes_N": 3.4,
+    "switch_N": 0.0,
+    "flecha_mm": 0.005,
+    "cuerpo": {
+     "entre_traccion": {
+      "p995": 0.15,
+      "max": 0.9
+     },
+     "entre_cortante": {
+      "p995": 0.6,
+      "max": 1.58
+     },
+     "capa_traccion": {
+      "p995": 0.73,
+      "max": 1.71
+     },
+     "capa_compresion": {
+      "p995": 1.09,
+      "max": 1.94
+     }
+    },
+    "poste": {
+     "entre_traccion": {
+      "p995": 4.66,
+      "max": 6.65
+     },
+     "entre_cortante": {
+      "p995": 2.29,
+      "max": 3.15
+     },
+     "capa_traccion": {
+      "p995": 2.71,
+      "max": 5.01
+     },
+     "capa_compresion": {
+      "p995": 3.03,
+      "max": 4.54
+     }
+    }
+   },
+   "borde": {
+    "topes_N": 73.8,
+    "switch_N": 0.0,
+    "flecha_mm": 0.023,
+    "cuerpo": {
+     "entre_traccion": {
+      "p995": 0.43,
+      "max": 3.15
+     },
+     "entre_cortante": {
+      "p995": 2.49,
+      "max": 4.65
+     },
+     "capa_traccion": {
+      "p995": 3.83,
+      "max": 8.92
+     },
+     "capa_compresion": {
+      "p995": 1.03,
+      "max": 4.89
+     }
+    },
+    "poste": {
+     "entre_traccion": {
+      "p995": 4.45,
+      "max": 11.56
+     },
+     "entre_cortante": {
+      "p995": 4.21,
+      "max": 6.11
+     },
+     "capa_traccion": {
+      "p995": 1.53,
+      "max": 5.68
+     },
+     "capa_compresion": {
+      "p995": 3.83,
+      "max": 7.55
+     }
+    }
+   },
+   "esquina": {
+    "topes_N": 103.7,
+    "switch_N": 0.0,
+    "flecha_mm": 0.055,
+    "cuerpo": {
+     "entre_traccion": {
+      "p995": 0.61,
+      "max": 9.14
+     },
+     "entre_cortante": {
+      "p995": 3.78,
+      "max": 10.55
+     },
+     "capa_traccion": {
+      "p995": 3.41,
+      "max": 33.48
+     },
+     "capa_compresion": {
+      "p995": 1.21,
+      "max": 4.1
+     }
+    },
+    "poste": {
+     "entre_traccion": {
+      "p995": 2.33,
+      "max": 3.26
+     },
+     "entre_cortante": {
+      "p995": 1.75,
+      "max": 2.24
+     },
+     "capa_traccion": {
+      "p995": 2.44,
+      "max": 3.31
+     },
+     "capa_compresion": {
+      "p995": 1.16,
+      "max": 2.14
+     }
+    }
+   }
+  }
+ }
+}

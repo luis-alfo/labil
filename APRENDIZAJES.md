@@ -431,3 +431,31 @@ algo que se pueda sopesar. **Código compartido**: las fuerzas se dan también e
   de impresión. Lo que se explique a Luis y sirva para más de un objeto, se convierte en lección.
 - Datos que hay que comprobar con el fabricante antes de fiarse: temperaturas de soldadura (dependen
   del estaño) y corriente máxima por pin (depende del chip).
+
+## 2026-11-30 · Stick: cerrar sin tornillos
+
+- Los tornillos M3 roscados directamente en un piloto impreso se clavan (prototipo de la YOLOKey).
+  Luis quiere **los mínimos tornillos posibles** y encajes que se puedan abrir.
+- **Código compartido**: *cierre deslizante* = ganchos rígidos a 45° + una **lengüeta** que flexa en
+  el plano de las capas y traba. Los ganchos aguantan, la lengüeta solo impide volver atrás; así la
+  única pieza que flexa se calcula sola (deformación = 1,5·grosor·flecha/largo²).
+- **Código compartido**: *simular el montaje* = mover la pieza por su recorrido (bajar, deslizar) y
+  medir el volumen común en cada paso. Lo mismo vale para los **cables**: se modelan como tubos.
+- Para imprimir por colores sin purgas: un 3MF con **una placa por color**
+  (`3d-models/stick-3-botones/placa_a1.py`).
+
+## 2026-11-30 · Un solo intento: calcular lo que no se va a probar
+
+- Luis: «Voy a hacer solo un intento». Entonces cada holgura dice de dónde sale (impresión real o sin
+  validar, del lado holgado) y se imprimen repuestos de la pieza más frágil.
+- **Código compartido**: *FEM* (elementos finitos) = trocear la pieza y calcular tensiones en todas
+  partes. Hace falta cuando la fórmula de mano no representa la pieza: el cálculo de torsión «de
+  perfil abierto» daba FS 1,0 y el FEM, con los extremos macizos, FS 5,6.
+- Un **tope** que recibe el golpe antes que la pieza frágil vale más que engordarla, pero su holgura
+  manda: se diseña 0,1 «antes» para que la dispersión de la impresora caiga del lado seguro.
+- **Leer los avisos del laminador**: «floating regions» destapó un poste de tecla cortado que pasaba
+  las comprobaciones de malla. Ahora se comprueba que llega entero.
+- **Un 3MF se prueba abriéndolo en la aplicación.** Laminar por línea de comandos tragaba unos ajustes
+  que Bambu Studio 2.9 rechaza («Invalid configuration file») y abría las placas vacías. Exige
+  `filament_self_index`, `filament_map` y `flush_multiplier` como lista, sin `different_settings_to_system`.
+- Un `generate_stl.py` en CadQuery necesita `cadquery` en `pages.yml`.
