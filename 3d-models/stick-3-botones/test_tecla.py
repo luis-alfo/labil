@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prueba 2 · una tecla: cupón de la cara con un collar y sus nervios guía, cupón de la placa y una tecla.
+"""Prueba 2 · una tecla (la de arriba): cupón de la cara con su collar y sus nervios guía, cupón de la placa
+de switches y una tecla, cada uno en su orientación de impresión.
 
 [ ] El switch hace clic en la placa y no se sale al pulsar
 [ ] La tecla entra en el vástago sin rajarlo

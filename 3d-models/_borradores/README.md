@@ -1,6 +1,6 @@
 # Borradores (archivo)
 
-Aquí están los borradores de diseño del soporte de estropajo que **no son versiones**:
+Aquí están los borradores de diseño que **no son versiones**:
 según la regla de Luis, solo cuenta como versión lo que se ha impreso (V1 = `sponge-holder`,
 V2 = `el-secadero-v2`).
 
@@ -8,6 +8,8 @@ V2 = `el-secadero-v2`).
 |---|---|
 | `estropajero-v3/` | Borrador anterior a El Secadero V2 (bastidor + bandeja). |
 | `estropajero-v4/` | Otro borrador (brazo + colgador + bandeja + llave). |
+| `stick-triangulo/` | Stick de 3 botones: primer borrador, teclas en triángulo (140 mm). |
+| `stick-columna/` | Stick de 3 botones: columna de 32 × 28 × 88 con las teclas encima de la placa. |
 
 - Se conservan por las lecciones de sus `APRENDIZAJES.md`.
 - No se publican: el despliegue (`.github/workflows/pages.yml`) solo ejecuta

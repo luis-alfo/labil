@@ -201,46 +201,51 @@ def montado(h=0.0):
 
 
 def cables():
-    """Recorrido: de cada switch baja por detrás hasta el extremo alto de la RP2040."""
-    y_pin = g.Y_PLACA1 - 8.3
-    z_pad = g.PCB_Z0 + g.PCB_L - 1.2
+    """Recorrido: de cada switch baja pegado a la espalda (bajo las puntas de los pines o por los
+    pasillos de los lados) hasta el canto alto de la RP2040. Pines MX hacia el USB:
+    señal en (−3,81; −2,54) y masa en (+2,54; −5,08) respecto al centro de la tecla."""
+    y_pin = g.Y_PINES
     y_pad = g.PCB_Y + g.PCB_T
-    colores = [(0.9, 0.15, 0.1), (0.95, 0.75, 0.1), (0.2, 0.55, 0.95)]
-    pads = {"arriba": 5.08, "medio": 0.0, "abajo": -5.08}           # GP9, GP11, GP13
-    carril = {"arriba": 6.0, "medio": 3.0, "abajo": -3.5}
+    z_pad = g.PCB_FIN - 1.2
+    colores = {"arriba": (0.9, 0.15, 0.1), "medio": (0.95, 0.75, 0.1), "abajo": (0.2, 0.55, 0.95)}
+    pads = {"arriba": 5.08, "medio": 0.0, "abajo": -5.08}           # GP9, GP11, GP13 (verificar serigrafía)
+    carril = {"arriba": 6.1, "medio": 4.4, "abajo": -4.4}
     items = []
-    for (n, x, z), col in zip(g.TECLAS, colores):
+    for n, x, z in g.TECLAS:
         px, c = pads[n], carril[n]
-        pts = [(-3.8, y_pin + 0.3, z + 2.5), (c, 7.6, z - 6)]
-        if z > 50:
-            pts += [(c, 7.0, 44)]
-        if z > 35:
-            pts += [(c * 0.9, 7.6, 30)]
-        pts += [(px, y_pad + 2.2, z_pad + 3), (px, y_pad + 0.4, z_pad)]
-        items.append(tubo(pts, 0.6, col, entero=True))
-    z0, z1, z2 = (k[2] for k in g.TECLAS)
-    # masa: puente de switch a switch y bajada por un lado hasta la 2.ª almohadilla
-    items.append(tubo([(2.5, y_pin + 0.3, z2 + 5), (-5.6, 8.8, z2 - 4), (-5.8, 8.8, z1 + 6), (2.5, y_pin + 0.3, z1 + 5),
-                       (-5.8, 8.8, z1 - 4), (-6.0, 8.8, z0 + 7), (2.5, y_pin + 0.3, z0 + 5), (-6.4, 8.8, z0 - 3),
-                       (-7.8, y_pad + 2.0, 10), (-7.6, y_pad + 0.4, g.PCB_Z0 + 4.1)], 0.6, (0.05, 0.05, 0.05), entero=True))
+        recta = [(c, 3.0, zz) for zz in np.arange(z - 8.0, g.PCB_FIN + 4.0, -4.0)]
+        pts = [(x - 3.81, y_pin + 0.6, z - 2.54), (x - 3.81, y_pin - 0.3, z - 3.6), (0.5 * (x - 3.81 + c), 3.1, z - 5.5),
+               *recta, (c, 3.0, g.PCB_FIN + 4.0), (px, y_pad + 1.6, g.PCB_FIN + 0.8), (px, y_pad + 0.4, z_pad)]
+        items.append(tubo(pts, 0.5, colores[n], entero=True))
+    # masa: de switch a switch por el pasillo izquierdo y, por encima del canto de la placa, a la 2.ª almohadilla
+    xg = -6.1
+    for n, x, z in g.TECLAS:
+        items.append(tubo([(x + 2.54, y_pin + 0.6, z - 5.08), (x + 2.54, y_pin - 0.3, z - 6.0), (-1.0, 3.1, z - 7.0),
+                           (xg, 3.0, z - 8.0)], 0.5, (0.05, 0.05, 0.05), entero=True))
+    z_alto = g.TECLAS[0][2]
+    recta = [(xg, 3.0, zz) for zz in np.arange(z_alto - 8.0, g.PCB_FIN + 3.0, -4.0)]
+    items.append(tubo([*recta, (xg, 3.0, g.PCB_FIN + 3.0), (-7.6, 7.2, g.PCB_FIN - 2.0),
+                       (-7.6, 7.2, g.PCB_Z0 + 7.0), (-7.6, y_pad + 0.4, g.PCB_Z0 + 4.1)], 0.5, (0.05, 0.05, 0.05),
+                      entero=True))
     return items
 
 
 def mano():
-    """Mano izquierda esquemática, como en el boceto de Luis: la palma detrás y el pulgar a la tecla roja."""
+    """Mano IZQUIERDA esquemática, como en el boceto de Luis: la espalda del stick en la palma, los dedos
+    lo rodean por la derecha (vista de frente) y el pulgar sube por la izquierda hasta la tecla roja."""
     items = []
-    for k, z in enumerate((8, 23, 38, 52)):
+    for k, z in enumerate((12, 29, 46, 62)):
         r = (6.8, 7.8, 8.2, 7.8)[k]
-        p = [(30, -6, z - 6), (8, -r - 0.5, z - 1), (-17 - r * 0.6, -4, z), (-17 - r, 15, z + 1),
-             (-17 - r * 0.4, 27, z + 1)]
+        p = [(30, -6, z - 6), (8, -r - 0.5, z - 1), (-17 - r * 0.6, -4, z), (-17 - r, 12, z + 1),
+             (-17 - r * 0.4, 22, z + 1)]
         items += [tubo(p, r, PIEL), bola(p[-1], r, PIEL), bola(p[0], r, PIEL)]
-    for z in (6, 22, 38):
+    for z in (10, 28, 46):
         items.append(tubo([(40, 8, z - 22), (28, -9, z - 8), (8, -17, z)], 10.0, PIEL))
     zr = g.TECLAS[0][2]
-    base, nudillo, yema = (34, 4, 18), (33, 33, 48), (6.0, g.FONDO + 11.5, zr - 1)
-    items += [tubo([base, (37, 20, 33), nudillo], 11.0, PIEL), tubo([nudillo, (21, 43, 60), yema], 8.0, PIEL),
+    base, nudillo, yema = (34, 2, 34), (31, 28, 58), (5.0, g.FONDO + 7.5, zr - 1)
+    items += [tubo([base, (36, 16, 46), nudillo], 11.0, PIEL), tubo([nudillo, (20, 36, zr - 12), yema], 8.0, PIEL),
               bola(yema, 8.0, PIEL), bola(nudillo, 11.0, PIEL), bola(base, 11.0, PIEL),
-              tubo([(42, 0, -30), (40, 2, -4), base], 14.0, PIEL)]
+              tubo([(42, 0, -26), (40, 2, 10), base], 14.0, PIEL)]
     return items
 
 
@@ -276,15 +281,23 @@ def esquema(path):
     cota(a, (w + 7, z[2]), (w + 7, z[1]), f"{g.PASO:.0f}", dx=5)
     cota(a, (w + 7, 0), (w + 7, z[2]), f"{z[2]:.0f}", dx=5)
     cota(a, (-9, -7), (9, -7), f"tecla {g.TECLA:.0f}", dy=-4)
+    a.add_patch(FancyBboxPatch((-g.PCB_A / 2, g.PCB_Z0), g.PCB_A, g.PCB_L, boxstyle="square,pad=0",
+                               fc="none", ec="#1c3f8f", ls="--", lw=1.1))
+    a.text(0, g.PCB_Z0 + g.PCB_L / 2, "RP2040-Zero\n(debajo)\nzona sin teclas", ha="center", va="center",
+           fontsize=9, color="#1c3f8f")
     a.text(0, -17, "USB-C ↓", ha="center", fontsize=10)
     a.set_xlim(-34, 34)
-    a.set_ylim(-22, 100)
+    a.set_ylim(-22, 108)
     a.set_title("cara de las teclas (mm)", fontsize=13)
 
     ww = g.seccion()
     pts = [(p.x, p.y) for e in ww.Edges() for p in [e.positionAt(t) for t in np.linspace(0, 1, 30)]]
     ang = np.argsort([np.arctan2(y - g.FONDO / 2, x) for x, y in pts])
     b.add_patch(Polygon(np.array(pts)[ang], closed=True, fc=color, ec="#333333"))
+    antes = 28.0
+    b.add_patch(FancyBboxPatch((-w, 0), 2 * w, antes, boxstyle=f"round,pad=0,rounding_size={g.RADIO}",
+                               fc="none", ec="#b2321f", ls="--", lw=1.2))
+    b.text(w - 1, antes + 1.2, f"antes: {antes:.0f}", ha="right", fontsize=9, color="#b2321f")
     b.plot([-30, 30], [-0.4, -0.4], color="#8a6d4b", lw=3)
     per = ww.Length()
     cota(b, (-w, g.FONDO + 7), (w, g.FONDO + 7), f"{g.ANCHO:.0f}", dy=3)
@@ -293,7 +306,7 @@ def esquema(path):
     b.text(0, g.FONDO / 2, f"sección\nR{g.RADIO:.0f} (radius-2)\nperímetro {per:.0f}\n≈ cilindro Ø {per / np.pi:.0f}",
            ha="center", va="center", fontsize=10)
     b.set_xlim(-34, 34)
-    b.set_ylim(-34, 60)
+    b.set_ylim(-34, 64)
     b.set_title("sección y apoyo en la mesa", fontsize=13)
     fig.tight_layout()
     fig.savefig(path, facecolor=FONDO_IMG)
@@ -316,7 +329,7 @@ def main():
     lamina(OUT / "vista_general.png", [(v("g1"), "tres cuartos"), (v("g2"), "de lado"),
                                        (v("g3"), "espalda: lengüeta de traba"), (v("g4"), "extremo del USB-C")],
            4, 4.2, 6.4)
-    mesa = malla(g.caja(-70, 70, -4, -0.02, -25, 115), MESA)
+    mesa = malla(g.caja(-70, 70, -4, -0.02, -25, 125), MESA)
     vista(v("m1"), todo + [mesa], (-0.8, 0.75, -1.0), arriba=(0, 1, 0), tam=(1500, 1000), zoom=1.35)
     vista(v("m2"), todo + [mesa], (-1.0, 0.04, 0.0), arriba=(0, 1, 0), tam=(1500, 1000), zoom=1.3)
     lamina(OUT / "tumbado.png", [(v("m1"), "sobre la mesa"), (v("m2"), "de canto: apoya de punta a punta")], 2, 7.5, 5.4)
@@ -371,14 +384,14 @@ def main():
     desp = lambda items, dy, dz: [dict(pd=_mover(i["pd"], (0, dy, dz)), color=i["color"]) for i in items]
     for nombre, dy, dz in (("c1", 28, g.DESLIZA), ("c2", 0, g.DESLIZA), ("c3", 0, 0)):
         vista(v(nombre), base + desp(mov, dy, dz), (-1, 0.12, 0.05), tam=alto)
-    tramo = g.caja(-30, 30, -1, 14, 58, 90)
+    tramo = g.caja(-30, 30, -1, 14, g.LENG_Z0 - 4, g.LARGO + 1)
     vista(v("c4"), [malla(g.make_trasera().intersect(tramo), CLARO)], (0.45, -1.0, 0.55), tam=(900, 900), zoom=1.2)
-    zona = g.caja(-30, 30, -1, 14, 72, 90)
+    zona = g.caja(-30, 30, -1, 14, g.LARGO - 14, g.LARGO + 1)
     vista(v("c5"), [malla(g.make_trasera().intersect(zona), CLARO), malla(g.make_frontal().intersect(zona), ROJO)],
           (1, 0, 0), corte=((0.01, 0, 0), (-1, 0, 0)), tam=(900, 900), zoom=1.15)
     lamina(OUT / "cierre.png", [(v("c1"), "1 · bajar la frontal 8 mm adelantada"), (v("c2"), "2 · apoyar"),
-                                (v("c3"), "3 · deslizar hacia el USB: clic"), (v("c4"), "lengüeta y muesca para la uña"),
-                                (v("c5"), "corte: tapón (rojo) y diente")], 5, 4.2, 6.2,
+                                (v("c3"), "3 · deslizar hacia el USB: clic"), (v("c4"), "lengüeta (37 mm) en la espalda"),
+                                (v("c5"), "corte: tapón y tapa (rojo), diente y ranura")], 5, 4.2, 6.2,
            "cierre sin tornillos")
     for f in tmp.glob("*.png"):
         f.unlink()

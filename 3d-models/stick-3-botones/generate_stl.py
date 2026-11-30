@@ -5,22 +5,26 @@
         3d-models/stick-3-botones/generate_stl.py
 
 Mando fino de mano con 3 switches Cherry MX en columna para el pulgar; también funciona tumbado.
+Las teclas van por encima de la RP2040-Zero (a lo largo del stick), no encima de ella: abajo queda
+una zona sin teclas donde va la placa y el stick puede ser 6 mm más fino (22 en vez de 28).
 Radios del design system LG Señal («casi rectos»), por proporción: 4 en el cuerpo, 2 en las teclas.
-Sin tornillos: la frontal se desliza 8 mm sobre la trasera y la traba una lengüeta.
+Sin tornillos: la frontal baja desplazada 8 mm, se desliza hacia el USB y la traba una lengüeta.
 
 Piezas:
-    trasera   espalda plana (la que apoya en la mesa), cuna de la RP2040-Zero y ventana USB-C,
-              ganchos de cierre, lengüeta de traba y costillas que sujetan la placa de switches
-    frontal   cara de las teclas: collares con nervios guía, asiento de la placa, enganches,
-              tapón de traba (extremo de arriba) y pisador sobre el USB-C
+    trasera   espalda plana (la que apoya en la mesa) y tapa de abajo entera con la ventana USB-C,
+              cuna de la RP2040-Zero, 8 ganchos pegados a las paredes, escalón en el canto de las
+              paredes, lengüeta de traba y costillas bajo la placa de switches
+    frontal   cara de las teclas y tapa de arriba entera: collares con nervios guía, asiento de la
+              placa, relleno a los lados, bolsillos de los ganchos, tapón de traba con la ranura de
+              apertura y pisador sobre el USB-C
     placa     chapa de los 3 switches (queda atrapada entre las dos carcasas)
     tecla     keycap bajo de lados rectos con hendidura cóncava (× 3)
 
 Ejes (mm): x = ancho, y = fondo (0 = espalda, FONDO = cara de las teclas),
 z = a lo largo del stick (0 = USB).
 
-Escribe los STL (en orientación de impresión) junto a este archivo, los GLB en docs/models/
-y comprueba mallas, intersecciones, recorrido, montaje, cable y resistencia.
+Escribe los STL (en orientación de impresión) junto a este archivo, los GLB en docs/models/,
+comprueba mallas, intersecciones, recorrido, montaje y cable, y llama a resistencia.py.
 El .3mf de la A1 lo escribe placa_a1.py y los PNG, renders.py (no corren en CI).
 """
 from __future__ import annotations
@@ -40,24 +44,24 @@ WEB = AQUI.parents[1] / "docs" / "models"
 
 # ───────────────────────── parámetros (mm) ─────────────────────────
 ANCHO = 32.0            # x (8 × la rejilla de 4)
-FONDO = 28.0            # y: espalda → cara de las teclas (7 × 4)
-LARGO = 88.0            # z (22 × 4)
+FONDO = 22.0            # y: espalda → cara (lo mínimo: suelo 2 + 1,9 bajo los pines + 8,3 de switch + 9,8 de brocal)
+LARGO = 96.0            # z (24 × 4)
 RADIO = 4.0             # radius-2 de LG Señal («paneles»): las cuatro aristas largas
 CANTO = 1.0             # chaflán de los dos extremos
 
 PARED = 2.4             # paredes laterales, cara y extremos
 SUELO = 2.0             # espalda (la lengüeta de traba sale de aquí)
-Y_CORTE = 11.5          # plano de unión trasera / frontal
+Y_CORTE = 8.0           # plano de unión trasera / frontal (por encima del USB-C: la frontal pasa por encima al deslizar)
 
 # Teclas y switches. Cotas relativas a la cara superior de la placa de switches («w»).
-Z_TECLA = 20.0          # centro de la tecla de abajo
+Z_TECLA = 34.0          # centro de la tecla de abajo: sus pines quedan 3 mm por encima del canto de la RP2040
 PASO = 22.0             # entre centros (18 de tecla + 4 de la rejilla)
 TECLA = 18.0            # lado de la tecla (como un 1u de teclado)
 TECLA_R = 2.0           # radius-1 de LG Señal («controles»)
-TECLA_PARED = 1.25
+TECLA_PARED = 1.8       # faldón (con 1,25 un golpe lateral de 30 N daba 21 MPa entre capas; con 1,8, 11)
 TECLA_W0 = 6.8          # canto inferior de la tecla en reposo (como el NCH Accept)
 TECLA_W1 = 13.8         # canto superior en reposo
-TECLA_TECHO = 11.4      # cara inferior del techo
+TECLA_TECHO = 11.0      # cara inferior del techo (2,8 de techo: con 2,4 un golpe de 50 N en el canto daba 44 MPa)
 HUNDIDO = 0.9           # profundidad de la hendidura del pulgar
 RECORRIDO = 4.0         # MX
 POSTE_D = 5.5
@@ -68,13 +72,16 @@ BROCAL_W = 9.8          # cara del stick sobre la placa: la tecla asoma 4,0 y a 
 COLLAR = 1.6            # pared del collar de cada tecla
 
 SW_HUECO = 14.1         # hueco MX en la placa
+SW_BAJO = 8.3           # de la cara superior de la placa a la punta de los pines
 PLACA_T = 3.0           # grosor de la placa
 PLACA_CHAPA = 1.5       # chapa alrededor del switch (rebaje por debajo)
 PLACA_REBAJE = 18.0
 PLACA_MEDIO = 9.8       # semiancho de la placa
 HOLG_PLACA = 0.2
+ASIENTO = 1.6           # pared del asiento de la placa en la frontal, a los lados (x)
+ASIENTO_Z = 3.0         # y en los extremos (z): ahí empuja la placa en una caída de punta (con 2,4, 18 MPa)
 
-# RP2040-Zero (STEP oficial de Waveshare), debajo de las teclas
+# RP2040-Zero (STEP oficial de Waveshare), en la zona sin teclas
 PCB_L, PCB_A, PCB_T = 23.5, 18.0, 1.1
 PCB_HOLG = 0.15         # holgura lateral por lado
 PCB_Y = 3.2             # cara inferior del PCB (1,2 de aire para los componentes de abajo)
@@ -83,33 +90,43 @@ USB_VUELA = 1.2         # el receptáculo sobresale del PCB
 USB_CY = 1.17           # eje del USB-C sobre la cara superior del PCB
 USB_TOP = 3.25          # techo del USB-C sobre la cara superior del PCB
 USB_VENT_A, USB_VENT_H = 10.2, 4.8
+GUIA_T = 2.0            # guías laterales de la cuna (0,8 se doblaban entre capas en una caída de canto)
 
 # Cierre sin tornillos
 DESLIZA = 8.0           # la frontal baja desplazada +8 mm en z y se desliza hacia el USB
-GANCHOS_Z = (15.0, 40.0, 70.0)    # un par en cada z; el de arriba lleva además el tope
-GANCHO_B, GANCHO_L = 2.4, 7.0     # sección del vástago (x) y largo (z)
-GANCHO_VAST, GANCHO_PUNTA = 12.0, 13.3   # cara exterior del vástago y punta del diente (x)
-GANCHO_Y = 12.4         # arranque del diente (45°)
-GANCHO_HOLG = 0.15      # holgura vertical diente ↔ enganche
-LENG_Z0, LENG_Z1 = 63.0, 85.2     # lengüeta de traba: raíz y punta
+GANCHOS_Z = (16.0, 40.0, 64.0, 88.0)   # un par (izquierda y derecha) en cada z
+GANCHO_L = 8.0          # largo de cada gancho (z)
+GANCHO_XI = 11.8        # cara interior del vástago (x)
+GANCHO_XV = 13.4        # cara exterior del vástago, 0,2 de la pared de la frontal
+GANCHO_VUELO = 1.0      # el diente entra 1,0 en la pared de la frontal
+GANCHO_Y = 9.2          # arranque del diente (cara a 45°)
+GANCHO_HOLG = 0.15      # holgura diente ↔ labio del bolsillo (normal a la cara de 45°)
+BOLSILLO_X = 14.65      # fondo del bolsillo en la pared (deja 1,35 de piel)
+LENG_Z0, LENG_Z1 = LARGO - 40.0, LARGO - PARED - 0.2   # lengüeta de traba: raíz y punta (37,4 mm: con 30, fatiga FS 1,4)
 LENG_A, LENG_RANURA = 8.0, 0.8
-DIENTE_Z, DIENTE_L, DIENTE_H = 83.35, 1.6, 1.2
-TAPON_A, TAPON_Z0, TAPON_Y = 10.0, 81.6, 2.2   # tapón de la frontal que cierra el extremo de arriba
-
-DENSIDAD = 1.26         # g/cm³ PLA
-E_PLA = 3300.0          # MPa
+RANURA_A, RANURA_H = 6.0, 1.0   # ranura de apertura en la tapa de arriba, justo por dentro de la lengüeta
+LABIO_Y = 0.8           # escalón en el canto exterior de las paredes de la trasera: la frontal encaja
+LABIO_X = 1.2           # por dentro y no se mueve de lado (1,2 de grueso, 0,8 de alto; con 1,0, 16 MPa en una caída)
+DIENTE_Z, DIENTE_L, DIENTE_H = LARGO - 4.65, 1.6, 1.2
+TAPON_A, TAPON_Z0, TAPON_Y = 10.0, LARGO - 6.4, 2.2   # tapón de la frontal que cierra el extremo de arriba
 
 # ───────────────────────── derivados ─────────────────────────
 Y_PLACA1 = FONDO - BROCAL_W          # cara superior de la placa (y)
 Y_PLACA0 = Y_PLACA1 - PLACA_T        # cara inferior
+Y_PINES = Y_PLACA1 - SW_BAJO         # punta de los pines de los switches
 TECLAS = [("arriba", 0.0, Z_TECLA + 2 * PASO), ("medio", 0.0, Z_TECLA + PASO), ("abajo", 0.0, Z_TECLA)]
 USB_Y = PCB_Y + PCB_T + USB_CY
 PCB_MEDIO = PCB_A / 2 + PCB_HOLG
+PCB_FIN = PCB_Z0 + PCB_L             # canto de la RP2040 opuesto al USB
 APERTURA = TECLA + 2 * HOLG_BROCAL
 X_PARED = ANCHO / 2 - PARED          # cara interior de las paredes laterales
 APOYO = ANCHO / 2 - RADIO + RADIO * (math.sqrt(2) - 1)   # semiancho plano de espalda y cara
-PLACA_Z0 = Z_TECLA - 10.0
-PLACA_Z1 = Z_TECLA + 2 * PASO + 10.0
+PLACA_Z0 = Z_TECLA - 11.0
+PLACA_Z1 = Z_TECLA + 2 * PASO + 11.0
+Z_TAPA = LARGO - PARED                # la tapa de arriba (entera) es de la frontal; la de abajo, de la trasera
+RELLENO_Y = 11.9                      # la frontal es maciza a los lados por encima de esto (torsión)
+NERVIO_X = 11.8                       # la trasera es maciza de aquí a la pared, hasta el plano de unión (torsión)
+GANCHO_TOP = GANCHO_Y + GANCHO_VUELO + 0.6 + 0.6       # alto del gancho (y)
 
 
 # ───────────────────────── utilidades ─────────────────────────
@@ -142,6 +159,11 @@ def unir(base, *otras):
     for o in otras:
         base = base.union(o)
     return base
+
+
+def simetrico(f):
+    """f(lado) para lado = −1 y +1, unidos."""
+    return f(-1).union(f(1))
 
 
 # ───────────────────────── cuerpo ─────────────────────────
@@ -183,15 +205,15 @@ def cascara() -> cq.Workplane:
 
 
 # ───────────────────────── placa de switches ─────────────────────────
-def contorno_placa(h: float, y0: float, y1: float) -> cq.Workplane:
-    """Contorno de la placa crecido h."""
+def contorno_placa(hx: float, hz: float, y0: float, y1: float) -> cq.Workplane:
+    """Contorno de la placa crecido hx a los lados y hz en los extremos."""
     largo = PLACA_Z1 - PLACA_Z0
-    return redondeado(0, (PLACA_Z0 + PLACA_Z1) / 2, 2 * (PLACA_MEDIO + h), largo + 2 * h, 2.0 + h, y0, y1)
+    return redondeado(0, (PLACA_Z0 + PLACA_Z1) / 2, 2 * (PLACA_MEDIO + hx), largo + 2 * hz, 2.0 + min(hx, hz), y0, y1)
 
 
 @lru_cache(None)
 def make_placa() -> cq.Workplane:
-    p = contorno_placa(0.0, Y_PLACA0, Y_PLACA1)
+    p = contorno_placa(0.0, 0.0, Y_PLACA0, Y_PLACA1)
     for _, x, z in TECLAS:
         p = p.cut(caja(x - PLACA_REBAJE / 2, x + PLACA_REBAJE / 2, Y_PLACA0 - 1, Y_PLACA1 - PLACA_CHAPA,
                        z - PLACA_REBAJE / 2, z + PLACA_REBAJE / 2))
@@ -208,7 +230,7 @@ def make_tecla() -> cq.Workplane:
     t = redondeado(0, 0, TECLA, TECLA, TECLA_R, y0, y1)
     t = t.faces(">Y").edges().chamfer(0.4)
     int_l = TECLA - 2 * TECLA_PARED
-    t = t.cut(redondeado(0, 0, int_l, int_l, TECLA_R - 0.8, y0 - 1, Y_PLACA1 + TECLA_TECHO))
+    t = t.cut(redondeado(0, 0, int_l, int_l, max(TECLA_R - TECLA_PARED, 0.4), y0 - 1, Y_PLACA1 + TECLA_TECHO))
     t = t.union(cil_y(0, 0, POSTE_D, y0, Y_PLACA1 + TECLA_TECHO + 0.3))
     for a, c in ((CRUZ_L, CRUZ_A), (CRUZ_A, CRUZ_L)):
         t = t.cut(caja(-a / 2, a / 2, y0 - 1, y0 + CRUZ_F, -c / 2, c / 2))
@@ -226,35 +248,31 @@ def teclas_montadas(hundida: float = 0.0):
 
 # ───────────────────────── cierre ─────────────────────────
 def gancho(z: float, lado: int) -> cq.Workplane:
-    xv, xp = GANCHO_VAST, GANCHO_PUNTA
-    xi = xv - GANCHO_B
-    a = xp - xv                       # vuelo del diente
-    yd = GANCHO_Y
-    pts = [(xi, SUELO - 0.2), (xv, SUELO - 0.2), (xv, yd), (xp, yd + a), (xp, yd + a + 0.6),
-           (xp - 0.6, yd + a + 1.2), (xi, yd + a + 1.2)]
+    """Gancho de la trasera: vástago pegado a la pared hasta el plano de unión y diente a 45° que entra
+    en un bolsillo de la pared de la frontal. Rígido: no flexa al montar."""
+    xi, xv, a, yd = GANCHO_XI, GANCHO_XV, GANCHO_VUELO, GANCHO_Y
+    pts = [(xi, SUELO - 0.2), (X_PARED + 0.4, SUELO - 0.2), (X_PARED + 0.4, Y_CORTE - 0.4), (xv, Y_CORTE),
+           (xv, yd), (xv + a, yd + a), (xv + a, yd + a + 0.6), (xv + a - 0.6, GANCHO_TOP), (xi, GANCHO_TOP)]
     pts = [(lado * x, y) for x, y in pts]
-    return prisma_z(pts, z - GANCHO_L / 2, z + GANCHO_L / 2)
+    return prisma_z(pts, z - GANCHO_L / 2, z + GANCHO_L / 2).intersect(exterior())
 
 
-def tope(lado: int) -> cq.Workplane:
-    """Resalte en el par de ganchos de arriba: ahí para la frontal al cerrar."""
-    z = GANCHOS_Z[-1] - GANCHO_L / 2
-    x0, x1 = sorted((lado * (GANCHO_VAST - GANCHO_B), lado * 13.1))
-    return caja(x0, x1, SUELO - 0.2, GANCHO_Y + 0.8, z - 1.6, z + 0.05)
-
-
-def enganche(z: float, lado: int) -> cq.Workplane:
-    """Cuña de la frontal que queda por debajo del diente (cara a 45°, sin soportes)."""
-    x0, x1 = GANCHO_VAST + 0.4, X_PARED + 0.6
-    cara = lambda x: GANCHO_Y + (x - GANCHO_VAST) - GANCHO_HOLG * math.sqrt(2)
-    pts = [(x0, Y_CORTE), (x1, Y_CORTE), (x1, cara(x1)), (x0, cara(x0))]
-    pts = [(lado * x, y) for x, y in pts]
-    l = GANCHO_L / 2 - 0.1
-    return prisma_z(pts, z - l, z + l).intersect(exterior())
+def bolsillo(z: float, lado: int) -> cq.Workplane:
+    """Hueco del gancho en la pared de la frontal: entrada vertical (con la frontal desplazada) y
+    bolsillo hasta la posición cerrada. El labio de abajo tiene la cara a 45°, paralela al diente."""
+    xv, a, yd, h = GANCHO_XV, GANCHO_VUELO, GANCHO_Y, GANCHO_HOLG * math.sqrt(2)
+    techo = GANCHO_TOP + 0.25
+    labio = lambda x: yd + (x - xv) - h
+    perfil = [(xv - 0.4, labio(xv - 0.4)), (BOLSILLO_X, labio(BOLSILLO_X)), (BOLSILLO_X, techo), (xv - 0.4, techo)]
+    perfil = [(lado * x, y) for x, y in perfil]
+    entrada = caja(*sorted((lado * (xv - 0.4), lado * BOLSILLO_X)), Y_CORTE - 1, techo,
+                   z - DESLIZA - GANCHO_L / 2 - 0.3, z - DESLIZA + GANCHO_L / 2 + 0.3)
+    corredor = prisma_z(perfil, z - DESLIZA - GANCHO_L / 2 - 0.3, z + GANCHO_L / 2 + 0.4)   # el tope es la tapa de abajo
+    return entrada.union(corredor)
 
 
 def diente_traba() -> cq.Workplane:
-    """Diente de la lengüeta (cara vertical hacia la aleta; rampa del otro lado)."""
+    """Diente de la lengüeta (cara vertical hacia el labio del tapón; rampa del otro lado)."""
     y0, y1 = SUELO - 0.1, SUELO + DIENTE_H
     z0, z1 = DIENTE_Z, DIENTE_Z + DIENTE_L
     s = cq.Workplane("YZ").workplane(offset=-LENG_A / 2 + 0.6).polyline(
@@ -267,54 +285,77 @@ def ranura_lengueta() -> cq.Workplane:
     m, g = LENG_A / 2, LENG_RANURA
     cortes = [caja(s * m - g / 2, s * m + g / 2, -1, SUELO + 0.01, LENG_Z0, LENG_Z1 + g) for s in (-1, 1)]
     cortes.append(caja(-m - g / 2, m + g / 2, -1, SUELO + 0.01, LENG_Z1, LENG_Z1 + g))
-    cortes += [cil_y(s * m, LENG_Z0, 1.8, -1, SUELO + 0.01) for s in (-1, 1)]   # raíz redondeada
-    cortes.append(caja(-3.5, 3.5, -1, 1.4, LENG_Z1 + 0.4, LARGO + 1))           # muesca
+    cortes += [cil_y(s * m, LENG_Z0, 1.8, -1, SUELO + 0.01) for s in (-1, 1)]   # raíz redondeada (R 0,9)
     return unir(cortes[0], *cortes[1:])
+
+
+def labio_trasera(lado: int) -> cq.Workplane:
+    """Escalón por fuera, en el canto de las paredes de la trasera: la pared de la frontal encaja por
+    dentro y no se mueve de lado (sin cargar los ganchos)."""
+    a, b = sorted((lado * (ANCHO / 2 - LABIO_X), lado * (ANCHO / 2 + 1)))
+    return caja(a, b, Y_CORTE - 0.2, Y_CORTE + LABIO_Y, PARED - 0.1, Z_TAPA - 0.1).intersect(exterior())
+
+
+def rebaje_frontal(lado: int) -> cq.Workplane:
+    a, b = sorted((lado * (ANCHO / 2 - LABIO_X - 0.1), lado * (ANCHO / 2 + 1)))
+    return caja(a, b, Y_CORTE - 1, Y_CORTE + LABIO_Y + 0.1, -1, Z_TAPA)
 
 
 # ───────────────────────── trasera ─────────────────────────
 def cuna_placa() -> cq.Workplane:
     piezas = []
-    z_fin = PCB_Z0 + PCB_L + 0.2
+    z_fin = PCB_FIN + 0.2
     alto = PCB_Y + PCB_T + 0.6
     for s in (-1, 1):
         a, b = sorted((s * 7.4, s * (PCB_MEDIO + 0.8)))
         piezas.append(caja(a, b, SUELO - 0.2, PCB_Y, PCB_Z0, z_fin))                       # apoyo del canto
-        a, b = sorted((s * PCB_MEDIO, s * (PCB_MEDIO + 0.8)))
+        a, b = sorted((s * PCB_MEDIO, s * (PCB_MEDIO + GUIA_T)))
         piezas.append(caja(a, b, SUELO - 0.2, alto, PCB_Z0, z_fin))                        # guía lateral
-        a, b = sorted((s * 6.8, s * (PCB_MEDIO + 0.8)))
+        a, b = sorted((s * 6.8, s * (PCB_MEDIO + GUIA_T)))
         piezas.append(caja(a, b, SUELO - 0.2, alto, z_fin, z_fin + 3.0))                   # tope de esquina
     return unir(piezas[0], *piezas[1:])
 
 
-def costillas_placa() -> cq.Workplane:
-    """Sujetan la placa de switches contra la frontal, a los lados de los switches."""
+def costillas_placa() -> list[tuple[float, float, float, float]]:
+    """Costillas bajo la placa de switches: (x0, x1, z0, z1) por lado, siempre bajo chapa de 3 mm
+    (entre los rebajes de los switches) y fuera del canal de los cables (|x| < 7,4)."""
+    z_fin = PCB_FIN + 0.2
+    c = [(7.4, PCB_MEDIO + GUIA_T, z_fin, z_fin + 3.0)]                     # sobre el tope de la cuna
+    for _, _, z in TECLAS[:2]:                                              # arriba y medio
+        c.append((7.4, 9.7, z - PASO / 2 - 2.0, z - PASO / 2 + 2.0))        # entre teclas
+    c.append((7.4, 9.7, PLACA_Z1 - 1.8, PLACA_Z1 - 0.2))                     # extremo de arriba
+    c.append((PCB_MEDIO, PLACA_MEDIO + 0.15, PLACA_Z0 + 0.2, PLACA_Z1 - 0.2))   # carril bajo el marco, de punta a punta
+    return c
+
+
+def costillas() -> cq.Workplane:
     y1 = Y_PLACA0 - 0.08
-    c = []
-    for s in (-1, 1):
-        a, b = sorted((s * PCB_MEDIO, s * (PCB_MEDIO + 0.8)))
-        c.append(caja(a, b, SUELO - 0.2, y1, 11.5, 15.5))                                  # sobre la cuna
-        a, b = sorted((s * 7.4, s * 9.7))
-        for z in (31.0, 53.0, 73.0):
-            c.append(caja(a, b, SUELO - 0.2, y1, z - 2.0, z + 2.0))
-    return unir(c[0], *c[1:])
+    piezas = []
+    for x0, x1, z0, z1 in costillas_placa():
+        for s in (-1, 1):
+            a, b = sorted((s * x0, s * x1))
+            piezas.append(caja(a, b, SUELO - 0.2, y1, z0, z1))
+    return unir(piezas[0], *piezas[1:])
 
 
 @lru_cache(None)
 def make_trasera() -> cq.Workplane:
-    b = cascara().intersect(caja(-40, 40, -1, Y_CORTE, -1, LARGO + 1))
+    b = cascara().intersect(caja(-40, 40, -1, Y_CORTE, -1, Z_TAPA - 0.1))
+    b = b.union(cascara().intersect(caja(-40, 40, -1, FONDO + 1, -1, PARED)))      # tapa de abajo, entera
+    b = b.union(simetrico(labio_trasera))
     # paso del tapón de la frontal por el extremo de arriba
     b = b.cut(caja(-TAPON_A / 2 - 0.2, TAPON_A / 2 + 0.2, SUELO, Y_CORTE + 0.1, TAPON_Z0 - 0.2, LARGO + 1))
     # pared inferior de 1,4 junto a la placa
     b = b.cut(caja(-PCB_MEDIO, PCB_MEDIO, SUELO, Y_CORTE + 0.1, PCB_Z0, PARED + 0.1))
     b = b.union(cuna_placa().intersect(exterior()))
-    b = b.union(costillas_placa())
+    b = b.union(costillas())
+    for s in (-1, 1):                                                   # nervio macizo junto a cada pared
+        a, c = sorted((s * NERVIO_X, s * (X_PARED + 0.4)))
+        b = b.union(caja(a, c, SUELO - 0.2, Y_CORTE - 0.1, PARED - 0.1, Z_TAPA - 0.1).intersect(exterior()))
     for z in GANCHOS_Z:
-        for s in (-1, 1):
-            b = b.union(gancho(z, s))
-    for s in (-1, 1):
-        b = b.union(tope(s))
+        b = b.union(simetrico(lambda s: gancho(z, s)))
     b = b.cut(ranura_lengueta()).union(diente_traba())
+    # ventana del USB-C: 0,3 alrededor del receptáculo, que asoma en ella (los tirones van a la tapa)
     ventana = (cq.Workplane("XY").workplane(offset=-1)
                .center(0, USB_Y).rect(USB_VENT_A, USB_VENT_H).extrude(PCB_Z0 + 1.01)
                .edges("|Z").fillet(1.2))
@@ -324,11 +365,11 @@ def make_trasera() -> cq.Workplane:
 # ───────────────────────── frontal ─────────────────────────
 def bloque_teclas() -> cq.Workplane:
     """Collares de las teclas y asiento de la placa (cuelgan de la cara)."""
-    bloque = contorno_placa(1.2, Y_PLACA0, FONDO - PARED + 0.1)
+    bloque = contorno_placa(ASIENTO, ASIENTO_Z, Y_PLACA0, FONDO - PARED + 0.1)
     for _, x, z in TECLAS:
         bloque = bloque.union(redondeado(x, z, APERTURA + 2 * COLLAR, APERTURA + 2 * COLLAR, 4.0,
                                          Y_PLACA1, FONDO - PARED + 0.1))
-    return bloque.cut(contorno_placa(HOLG_PLACA, Y_PLACA0 - 1, Y_PLACA1))
+    return bloque.cut(contorno_placa(HOLG_PLACA, HOLG_PLACA, Y_PLACA0 - 1, Y_PLACA1))
 
 
 def nervios_guia(x: float, z: float) -> cq.Workplane:
@@ -344,27 +385,36 @@ def nervios_guia(x: float, z: float) -> cq.Workplane:
     return unir(nervios[0], *nervios[1:])
 
 
+def pisador() -> cq.Workplane:
+    """Pisador único sobre la carcasa metálica del USB-C (los cantos del PCB, libres para los cables)."""
+    y_usb = PCB_Y + PCB_T + USB_TOP
+    return caja(-4, 4, y_usb + 0.15, FONDO - PARED + 0.1, 3.0, 7.0).edges("|X and <Y").chamfer(0.6)
+
+
 @lru_cache(None)
 def make_frontal() -> cq.Workplane:
-    f = cascara().intersect(caja(-40, 40, Y_CORTE, FONDO + 1, -1, LARGO + 1))
+    f = cascara().intersect(caja(-40, 40, Y_CORTE, FONDO + 1, PARED + 0.1, LARGO + 1))
+    f = f.union(cascara().intersect(caja(-40, 40, -1, FONDO + 1, Z_TAPA, LARGO + 1)))      # tapa de arriba, entera
     f = f.union(bloque_teclas())
+    # relleno a los lados, por encima de los ganchos: hace de la pared y el collar una viga gruesa (torsión)
+    for s in (-1, 1):
+        a, b = sorted((s * (PLACA_MEDIO + ASIENTO - 0.05), s * (X_PARED + 0.1)))
+        f = f.union(caja(a, b, RELLENO_Y, FONDO - PARED + 0.1, PARED + 0.1, Z_TAPA + 0.1))
     for _, x, z in TECLAS:
         f = f.cut(redondeado(x, z, APERTURA, APERTURA, TECLA_R + HOLG_BROCAL, Y_PLACA1, FONDO + 1))
     for _, x, z in TECLAS:
         f = f.union(nervios_guia(x, z))
-    for z in GANCHOS_Z:
-        for s in (-1, 1):
-            f = f.union(enganche(z, s))
     # tapón de traba: cierra el extremo de arriba y aloja el diente de la lengüeta
     tapon = exterior().intersect(caja(-TAPON_A / 2, TAPON_A / 2, TAPON_Y, Y_CORTE + 0.1, TAPON_Z0, LARGO + 1))
     tapon = tapon.union(caja(-TAPON_A / 2, TAPON_A / 2, Y_CORTE, FONDO - PARED + 0.1, TAPON_Z0, LARGO - PARED + 0.1))
     tapon = tapon.cut(caja(-LENG_A / 2 - 0.4, LENG_A / 2 + 0.4, TAPON_Y - 0.1, SUELO + DIENTE_H + 0.25,
                            DIENTE_Z - 0.15, DIENTE_Z + DIENTE_L + 0.25))
-    f = f.union(tapon)
-    # pisador único sobre la carcasa metálica del USB-C (los cantos del PCB, libres para los cables)
-    y_usb = PCB_Y + PCB_T + USB_TOP
-    pisa = caja(-4, 4, y_usb + 0.15, FONDO - PARED + 0.1, 3.0, 7.0).edges("|X and <Y").chamfer(0.6)
-    return f.union(pisa)
+    f = f.union(tapon).union(pisador())
+    # ranura de apertura: un destornillador plano (o la uña) entra por la tapa y, girándolo, baja la lengüeta
+    f = f.cut(caja(-RANURA_A / 2, RANURA_A / 2, SUELO, SUELO + RANURA_H, LENG_Z1 - 0.5, LARGO + 1))
+    for z in GANCHOS_Z:
+        f = f.cut(simetrico(lambda s: bolsillo(z, s)))
+    return f.cut(simetrico(rebaje_frontal))
 
 
 # ───────────────────────── envolventes (no se imprimen) ─────────────────────────
@@ -379,7 +429,7 @@ def switch_mx(hundido: float = 0.0):
     ], True)
     cuerpo = cuerpo.union(cq.Workplane("XY").add(alto))
     cuerpo = cuerpo.cut(cil_y(0, 0, 7.0, p + 2.4, p + 7))
-    pines = caja(-5.5, 5.5, p - 8.3, p - 5.0, -6.0, 6.0)
+    pines = caja(-5.5, 5.5, p - SW_BAJO, p - 5.0, -6.0, 6.0)
     cuerpo = cuerpo.union(pines)
     vast = caja(-2.0, 2.0, p + 6.8 - hundido, p + 10.4 - hundido, -0.6, 0.6).union(
         caja(-0.6, 0.6, p + 6.8 - hundido, p + 10.4 - hundido, -2.0, 2.0))
@@ -401,6 +451,13 @@ def placa_rp2040() -> cq.Workplane:
     chip = caja(-3.6, 3.6, PCB_Y - 1.0, PCB_Y, zu + 8.5, zu + 15.7)
     botones = [caja(s * 6.0 - 1.55, s * 6.0 + 1.55, top, top + 2.5, zu + 13.6, zu + 18.4) for s in (-1, 1)]
     return unir(p, usb, chip, *botones)
+
+
+def soldaduras() -> cq.Workplane:
+    """Envolvente de las soldaduras y la salida de los cables en el canto alto de la RP2040
+    (GP9…GP13, 5 pads a 2,54): 1,5 mm por encima del PCB y 2 mm más allá del canto."""
+    top = PCB_Y + PCB_T
+    return caja(-6.5, 6.5, top, top + 1.5, PCB_FIN - 2.5, PCB_FIN + 2.0)
 
 
 def capuchon() -> cq.Workplane:
@@ -464,6 +521,22 @@ def comprobar() -> list[str]:
         ok(max(peor.values()) < 0.01, f"teclas {estado}: máx {max(peor.values()):.3f} contra " + ", ".join(peor))
     ts = [t for _, t in teclas_montadas()]
     ok(all(volumen_comun(ts[i], ts[j]) < 0.01 for i in range(3) for j in range(i + 1, 3)), "tecla ∩ tecla: 0")
+    a_fondo = [t for _, t in teclas_montadas(RECORRIDO)]
+    cara = max(t.val().BoundingBox().ymax for t in a_fondo)
+    ok(abs(cara - FONDO) < 0.05, f"a fondo la tecla queda enrasada con la cara ({cara - FONDO:+.2f} mm)")
+
+    print("Electrónica y cables:")
+    sold = soldaduras()
+    ok(max(volumen_comun(sold, tras), volumen_comun(sold, fron), volumen_comun(sold, sw), volumen_comun(sold, plac)) < 0.01,
+       "soldaduras del canto alto de la RP2040 libres (ni switches ni costillas encima)")
+    margen = (Z_TECLA - 6.0) - PCB_FIN
+    ok(margen >= 2.9, f"de los pines de la tecla de abajo al canto de la RP2040: {margen:.1f} mm")
+    ok(Y_PINES - SUELO >= 1.8, f"bajo la punta de los pines hasta la espalda: {Y_PINES - SUELO:.1f} mm (cable y soldadura)")
+    canal = caja(-6.7, 6.7, SUELO + 0.01, Y_PINES - 0.01, PCB_FIN + 2.0, PLACA_Z1)
+    ok(volumen_comun(canal, tras) < 0.01, "canal de cables bajo los switches (|x| < 6,7) libre de costillas y ganchos")
+    canal_lado = caja(5.6, 6.7, SUELO + 0.01, Y_PLACA1 - 5.0, PCB_FIN + 2.0, PLACA_Z1)
+    ok(volumen_comun(canal_lado, tras) < 0.01 and volumen_comun(canal_lado, sw) < 0.01,
+       "pasillo junto a los pines (5,6 < |x| < 6,7, bajo el cuerpo del switch) para cables de 1 mm")
 
     print("Montaje (la frontal baja desplazada y se desliza):")
     movil = unir(fron, plac, sw, *[t for _, t in teclas_montadas()])
@@ -481,9 +554,15 @@ def comprobar() -> list[str]:
     abre = volumen_comun(movil.translate((0, 0, 1.0)), diente_traba())
     ok(abre > 0.5, f"cerrado no retrocede: a 1 mm choca con el diente ({abre:.1f})")
     lev = volumen_comun(movil.translate((0, 1.0, 0)), tras)
-    ok(lev > 0.5, f"cerrado no se separa: a 1 mm los enganches chocan con los dientes ({lev:.1f})")
+    ok(lev > 0.5, f"cerrado no se separa: a 1 mm los labios chocan con los dientes ({lev:.1f})")
+    for dx in (-0.6, 0.6):
+        lado = volumen_comun(movil.translate((dx, 0, 0)), tras)
+        ok(lado > 0.1, f"cerrado no se desplaza de lado: a {dx:+.1f} mm toca ({lado:.2f})")
     tope = volumen_comun(movil.translate((0, 0, -0.6)), tras)
-    ok(tope > 0.1, f"tope al final del recorrido ({tope:.2f})")
+    ok(tope > 0.1, f"tope al final del recorrido: la frontal apoya en la tapa de abajo ({tope:.2f})")
+    print("Montaje con la placa de switches en 4 mm de hundido (tecla pisada al cerrar):")
+    movil4 = unir(fron, plac, sw, *[t for _, t in teclas_montadas(RECORRIDO)])
+    ok(volumen_comun(movil4, tras.union(brd)) < 0.05, "cerrado con las teclas a fondo: nada choca")
 
     print("Cable USB-C:")
     cap = capuchon()
@@ -491,6 +570,8 @@ def comprobar() -> list[str]:
     boca = PCB_Z0 - USB_VUELA
     ok(0.0 <= boca <= 0.5, f"boca del receptáculo a {boca:.1f} mm de la cara inferior (enchufa a fondo)")
     ok(USB_Y - 4.5 >= 0.5, f"el capuchón queda {USB_Y - 4.5:.1f} mm por encima de la mesa: no levanta el stick")
+    clavija = caja(-4.2, 4.2, USB_Y - 1.25, USB_Y + 1.25, -8.0, PCB_Z0 + 5.0)
+    ok(max(volumen_comun(clavija, tras), volumen_comun(clavija, fron)) < 0.01, "la clavija (8,4 × 2,5) entra por la ventana sin tocar")
 
     print("Tumbado en la mesa:")
     for n, x, z in TECLAS:
@@ -500,38 +581,10 @@ def comprobar() -> list[str]:
     print("Pared y cara:")
     ok(APOYO - APERTURA / 2 >= 1.5, f"de la boca de la tecla al canto de la cara: {APOYO - APERTURA / 2:.1f} mm")
     ok(X_PARED - (APERTURA / 2 + COLLAR) >= 1.0, f"collar ↔ pared: {X_PARED - APERTURA / 2 - COLLAR:.1f} mm")
-    ok(Y_PLACA1 - 8.3 - (PCB_Y + PCB_T + USB_TOP) >= 2.0,
-       f"hueco para soldar entre los pines y el USB-C: {Y_PLACA1 - 8.3 - (PCB_Y + PCB_T + USB_TOP):.1f} mm")
+    ok(GANCHO_XI - (PLACA_MEDIO + ASIENTO) >= 0.3, f"asiento de la placa ↔ gancho: {GANCHO_XI - PLACA_MEDIO - ASIENTO:.1f} mm")
+    ok(Y_PLACA1 - GANCHO_TOP >= 0.3, f"gancho ↔ collares: {Y_PLACA1 - GANCHO_TOP:.1f} mm")
+    ok(ANCHO / 2 - BOLSILLO_X >= 1.2, f"piel de la pared por fuera del bolsillo: {ANCHO / 2 - BOLSILLO_X:.2f} mm")
     return fallos
-
-
-def resistencia() -> None:
-    print("Resistencia (PLA, supuestos prudentes: deformación ≤ 2 %, ~45 MPa en capa, ~30 MPa entre capas):")
-    L = (DIENTE_Z + DIENTE_L / 2) - LENG_Z0
-    h, b = SUELO, LENG_A
-    for nombre, y in (("al cerrar / abrir (1,0 mm)", DIENTE_H - (TAPON_Y - SUELO)), ("abriendo de más (2,0 mm)", 2.0)):
-        eps = 1.5 * h * y / L ** 2
-        f = 3 * E_PLA * (b * h ** 3 / 12) * y / L ** 3
-        print(f"  lengüeta, {nombre}: deformación {eps:.2%} · fuerza {f:.1f} N · margen ×{0.02 / eps:.1f}")
-    brazo = GANCHO_Y + 1.0 - SUELO
-    s = GANCHO_L * GANCHO_B ** 2 / 6
-    for f in (10.0, 20.0):
-        print(f"  gancho con {f:.0f} N de tirón: {f * brazo / s:.0f} MPa entre capas (6 ganchos: {6 * f:.0f} N en total)")
-    print(f"  diente de traba con 30 N de empuje: {30 / ((LENG_A - 1.2) * DIENTE_L):.1f} MPa a cortante")
-    labio = DIENTE_Z - 0.15 - TAPON_Z0
-    print(f"  labio del tapón con 30 N ({labio:.1f} mm de grueso): "
-          f"{30 * DIENTE_H / 2 / (LENG_A * labio ** 2 / 6):.0f} MPa · al tapón en su raíz: "
-          f"{30 * (Y_CORTE - SUELO) / (TAPON_A * (LARGO - TAPON_Z0) ** 2 / 6):.0f} MPa")
-    chapa = (PLACA_REBAJE - SW_HUECO) / 2
-    m = 100 / (4 * SW_HUECO) * chapa
-    print(f"  chapa de la placa con 100 N sobre un switch: {6 * m / PLACA_CHAPA ** 2:.0f} MPa")
-    vuelo = TECLA / 2 - POSTE_D / 2
-    t = TECLA_W1 - TECLA_TECHO - 0.4
-    for f in (20.0, 50.0):
-        print(f"  techo de la tecla, {f:.0f} N en el borde (sin contar el faldón): {f * vuelo / (TECLA * t ** 2 / 6):.0f} MPa")
-    area = 2 * 2.5 * PCB_T
-    print(f"  topes del PCB con 20 N al enchufar: {20 / area:.0f} MPa de aplastamiento · "
-          f"{10 * (PCB_Y + PCB_T / 2 - SUELO) / (3.15 * 3.0 ** 2 / 6):.0f} MPa en la raíz de cada tope")
 
 
 # ───────────────────────── web ─────────────────────────
@@ -584,7 +637,8 @@ def en_placa(piezas: dict) -> list:
 def main() -> None:
     t0 = time.time()
     solidos = {"trasera": make_trasera(), "frontal": make_frontal(), "placa": make_placa(), "tecla": make_tecla()}
-    print(f"Stick {ANCHO:.0f} × {FONDO:.0f} × {LARGO:.0f} mm · con teclas {Y_PLACA1 + TECLA_W1:.1f} mm de fondo")
+    print(f"Stick {ANCHO:.0f} × {FONDO:.0f} × {LARGO:.0f} mm · con teclas {Y_PLACA1 + TECLA_W1:.1f} mm de fondo · "
+          f"zona sin teclas abajo: {Z_TECLA - TECLA / 2:.0f} mm")
     mal = []
     for n, s in solidos.items():
         n_sol = len(s.solids().vals())
@@ -603,15 +657,17 @@ def main() -> None:
             mal.append(f"{n}: malla no estanca o suelta")
     print(f"  volumen macizo total (con 3 teclas): {total:.1f} cm³")
     mal += comprobar()
-    resistencia()
+    import resistencia
+    avisos = resistencia.calcular()          # lo que no llega se avisa; no para la generación
 
     glb(piezas_montadas(), "stick_3_botones.glb")
     glb(piezas_montadas(abierto=True), "stick_3_botones_abierto.glb")
-    tumbado = piezas_montadas()
-    glb(tumbado, "stick_3_botones_tumbado.glb", tumbar=True)
+    glb(piezas_montadas(), "stick_3_botones_tumbado.glb", tumbar=True)
     glb(en_placa(piezas), "stick_3_botones_placa.glb")
     (WEB / "version.txt").write_text(f"{int(time.time())}\n")
     print(f"Listo en {time.time() - t0:.0f} s")
+    if avisos:
+        print(f"Avisos de resistencia ({len(avisos)}): ver arriba y APRENDIZAJES.md")
     if mal:
         sys.exit("FALLOS:\n  " + "\n  ".join(mal))
 
