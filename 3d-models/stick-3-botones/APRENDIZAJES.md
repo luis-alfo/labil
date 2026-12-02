@@ -28,8 +28,8 @@ uv run --python 3.11 --with cadquery --with trimesh --with manifold3d --with sci
 | Placa | Filamento | Piezas | Tiempo (con preparación) | Plástico |
 | --- | --- | --- | --- | --- |
 | 1 | gris, **PLA Tough** | trasera (espalda en la cama), frontal (cara en la cama), placa de switches (cara superior en la cama) | 1 h 24 min | 37,1 g |
-| 2 | blanco, PLA Basic | 2 teclas + 1 de repuesto (de pie, hendidura arriba) | 19 min | 4,7 g |
-| 3 | rojo, PLA Basic | 1 tecla + 1 de repuesto | 15 min | 3,2 g |
+| 2 | blanco, PLA Basic | 2 teclas + 1 de repuesto (de pie, hendidura arriba, **sobre balsa, capas de 0,08, planchado**) | 35 min | ~6 g |
+| 3 | rojo, PLA Basic | 1 tecla + 1 de repuesto (igual) | 27 min | ~4 g |
 
 Total: **45 g, unas 2 h, 0,90 €**. 4 paredes, 25 % giroide, **sin soportes ni brim**. Laminado con Bambu
 Studio (línea de comandos) sin ningún aviso, y **abierto en la aplicación** (2.9): piezas, tres colores y tres
@@ -85,6 +85,20 @@ Ojo: el margen depende de que el tope toque a tiempo. Calculado: con 0,05 mm de 
 el FS del poste en el borde baja a 1,4 y con 0,15 a 0,7. La altura a la que asienta la tecla sobre un switch
 real no está validada, así que se diseña **0,30 «antes»**: aguanta que asiente hasta 0,3 más alta. Se
 nota como un fondo de plástico algo antes que en un teclado.
+
+## Teclas: primera capa y hendidura (impresión de Luis, dic 2026)
+
+- **Fallo:** «los botones se rompen en todos la primera capa siempre». Al laminar se ve por qué: con el chaflán de
+  0,2 en la boca de la cruz (`CRUZ_BOCA`) y la compensación de pie de elefante, la primera capa del poste salía en
+  **cuatro trocitos sueltos** de ~1 mm² cada uno, sin unir entre sí ni al faldón. Se despegaban o partían.
+- **Arreglo:** `CRUZ_BOCA = 0` y las teclas imprimen **sobre una balsa de 3 capas** (ajuste propio de cada tecla en
+  el 3MF, `TECLA_AJUSTES` en `placa_a1.py`). Laminado con Bambu Studio: la primera capa de la tecla es un anillo
+  continuo de 14,3 mm² en el poste más el faldón entero, todo apoyado en la balsa (1774 mm² en la cama por placa).
+- **Hendidura:** a 0,2 mm la esfera de 0,9 de hondo salía en 4-5 escalones (los «redondeles»). Ahora las teclas van a
+  **0,08 mm** con **planchado** de la cara de arriba: 11 escalones de 0,08 y cada uno alisado.
+- **Quitar la balsa:** doblarla con los dedos desde una esquina; sale entera. La cara de abajo de la tecla queda
+  algo rugosa, pero no se ve (va dentro del switch). Si la cruz entra dura, usar la de repuesto (1,40).
+- **Sin validar hasta imprimir:** que la balsa se despegue limpia de la cruz y que la cruz sin chaflán entre bien.
 
 ## Cierre sin tornillos
 

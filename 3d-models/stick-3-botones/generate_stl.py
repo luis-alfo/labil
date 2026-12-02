@@ -73,7 +73,8 @@ POSTE_D = 5.5
 POSTE_CONO = 0.4        # chaflán en la raíz del poste (queda por encima de la carcasa del switch a fondo)
 CRUZ_L, CRUZ_A, CRUZ_F = 4.15, 1.35, 4.0   # hueco en cruz del vástago [A6]
 CRUZ_A_REPUESTO = 1.40  # teclas de repuesto, por si la de 1,35 entra dura o raja [sin]
-CRUZ_BOCA = 0.2         # chaflán de entrada de la cruz: absorbe el «pie de elefante» (imprime apoyada)
+CRUZ_BOCA = 0.0         # sin chaflán: con 0,2 la primera capa del poste salía en 4 trocitos sueltos y se
+                        # rompía (impresión de Luis, dic 2026). El pie de elefante ya no cuenta: la tecla imprime sobre balsa
 HOLG_BROCAL = 1.0       # tecla ↔ boca [A6: con 0,4 rozaba; 1,0 es lo que se decidió]
 BOCA_R = 2.0            # radius-1 de LG Señal; con la tecla en R2 la holgura nunca baja de 1,0
 HOLG_GUIA = 0.35        # tecla ↔ nervio guía (4 por tecla) [sin]. 1.0 los deja sin efecto
