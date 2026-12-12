@@ -45,6 +45,19 @@ STICK = [
 ]
 
 
+# Ajustes propios de cada tecla (impresión de Luis, dic 2026: se rompían en la primera capa y la hendidura
+# enseñaba los escalones de las capas). Balsa: el poste y el faldón apoyan enteros sobre ella en vez de en
+# cuatro trocitos de 1 mm². Capas de 0,08 y planchado arriba: la hendidura (0,9 de hondo) pasa de 4-5
+# escalones de 0,2 a 11 de 0,08, y el planchado alisa cada uno.
+TECLA_AJUSTES = {
+    "raft_layers": "3",
+    "layer_height": "0.08",
+    "ironing_type": "top",
+    "top_surface_pattern": "concentric",
+    "brim_type": "no_brim",
+}
+
+
 def ajustes():
     over = {
         "wall_loops": "4",
@@ -126,8 +139,9 @@ def escribir(ruta: Path, titulo: str, placas) -> None:
                             'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n   </components>\n  </object>\n')
             t = f"1 0 0 0 1 0 0 0 1 {ox + cx:.3f} {oy + cy:.3f} {alto / 2:.4f}"
             build.append(f'  <item objectid="{obj_id}" p:UUID="{obj_id:08x}-b1ec-4553-aec9-835e5b724bb4" transform="{t}" printable="1"/>\n')
+            extra = "".join(f'    <metadata key="{a}" value="{b}"/>\n' for a, b in (TECLA_AJUSTES if stl.startswith("tecla") else {}).items())
             cfg_obj.append(f'  <object id="{obj_id}">\n    <metadata key="name" value="{nombre}"/>\n'
-                           f'    <metadata key="extruder" value="{extrusor}"/>\n    <metadata face_count="{len(m.faces)}"/>\n'
+                           f'    <metadata key="extruder" value="{extrusor}"/>\n' + extra + f'    <metadata face_count="{len(m.faces)}"/>\n'
                            f'    <part id="{malla_id}" subtype="normal_part">\n      <metadata key="name" value="{nombre}"/>\n'
                            '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
                            f'      <metadata key="extruder" value="{extrusor}"/>\n'
