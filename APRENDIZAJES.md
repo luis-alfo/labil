@@ -459,3 +459,19 @@ algo que se pueda sopesar. **Código compartido**: las fuerzas se dan también e
   que Bambu Studio 2.9 rechaza («Invalid configuration file») y abría las placas vacías. Exige
   `filament_self_index`, `filament_map` y `flush_multiplier` como lista, sin `different_settings_to_system`.
 - Un `generate_stl.py` en CadQuery necesita `cadquery` en `pages.yml`.
+
+## 2026-12-29 · Las camas de la A1: agarrar en caliente, soltar en frío
+
+- Guía ilustrada para Luis: <https://claude.ai/artifact/1up82MPbMGyDkLK7PQ7Y6q>. Datos de la wiki de Bambu
+  Lab leídos a través del buscador (la web no deja abrir las páginas); precios sin comprobar.
+- **La placa de Luis (PEI texturizada) vale para PLA, PETG y TPU sin pegamento.** Rangos de Bambu: PLA
+  45–65 °C, PETG 60–80 °C, TPU 35–45 °C. Sus proyectos usan 65 °C (PLA) y 70 °C (PETG).
+- **Elegir la placa en Bambu Studio no es un detalle**: cambia la temperatura, y con la texturizada la A1
+  baja la boquilla 0,04 mm más. Un 3MF sin ajustes obliga a elegirla a mano, así que conviene entregarlos
+  con placa, material y brim puestos.
+- **Código compartido**: *apoyo* = mm² de plástico que tocan la cama. Pieza alta con poco apoyo → brim de
+  8–10 mm, porque en la A1 la cama se mueve y la pieza se balancea.
+- **Lavar con lavavajillas, no con acetona** (daña el PEI); el alcohol puede extender la grasa.
+- En PETG el pegamento sirve para **separar**; en TPU sobre PEI texturizada no se usa, pega aún más.
+- Otras placas: *Dual-Texture* (texturizada y lisa) para caras vistas lisas; *SuperTack* para mucho PLA a
+  45 °C, nunca con TPU.
